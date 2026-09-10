@@ -7,8 +7,6 @@
 - Chris Carmichael - Multithreaded Architecture
 - Matthew Cornell - Console User Interface
 - Logan Penza - Basic TCP Communication
-- [Name 4] - [Role/Responsibilities]
-- [Name 5] - [Role/Responsibilities]
 
 **Date:** [Submission Date]
 
@@ -17,7 +15,8 @@
 ## Build Instructions
 
 ### Prerequisites
-- [List required software, e.g., .NET SDK version]
+- .NET 9.0
+[List required software, e.g., .NET SDK version]
 - [Any other dependencies]
 
 ### Building the Project
