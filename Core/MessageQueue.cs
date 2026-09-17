@@ -1,4 +1,4 @@
-// [Your Name Here]
+// Chris Carmichael
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 1: Threading & Basic Networking

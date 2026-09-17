@@ -1,4 +1,4 @@
-// [Your Name Here]
+// Chris Carmichael, Matthew Cornell, Logan Penza
 // CSCI 251 - Secure Distributed Messenger
 // Group Project
 //
