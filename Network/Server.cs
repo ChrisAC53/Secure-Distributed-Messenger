@@ -126,6 +126,11 @@ public class Server
     /// </summary>
     private void DisconnectClient(TcpClient client, string endpoint)
     {
+        lock (_clientsLock)
+        {
+            //TODO
+        }
+
         throw new NotImplementedException("Implement DisconnectClient() - see TODO in comments above");
     }
 
