@@ -71,7 +71,18 @@ public class Client
     /// </summary>
     public async Task<bool> ConnectAsync(string host, int port)
     {
-        throw new NotImplementedException("Implement ConnectAsync() - see TODO in comments above");
+        // TODO exception handling
+        _cancellationTokenSource = new();
+        _client = new();
+        await _client.ConnectAsync(host, port);
+        _stream = _client.GetStream();
+        _serverEndpoint = host + ":" + port;
+
+        if (OnConnected is null)
+            throw new InvalidOperationException("Cannot run `ConnectAsync` with null `OnConnected` event");
+        OnConnected(_serverEndpoint);
+        _ = ReceiveAsync();
+        return true;
     }
 
     /// <summary>
@@ -99,7 +110,48 @@ public class Client
     /// </summary>
     private async Task ReceiveAsync()
     {
-        throw new NotImplementedException("Implement ReceiveAsync() - see TODO in comments above");
+        // TODO error catching / handling
+        if (OnMessageReceived is null || OnDisconnected is null)
+            throw new InvalidOperationException("Cannot have null class events before calling `ReceiveAsync()`");
+        if (_stream is null)
+            throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
+        if (_serverEndpoint is null)
+            throw new InvalidOperationException("Cannot have null endpoint before calling `ReceiveAsync()`");
+
+        const int bufLen = 1024;
+        try
+        {
+            while (IsConnected)
+            {
+                var lengthBuf = new byte[4];
+                if (_stream.Read(lengthBuf, 0, 4) == 0) break;
+                int length = BitConverter.ToInt32(lengthBuf);
+                if (length <= 0 || 1_000_000 <= length)
+                    throw new InvalidDataException("Length of recieved message invalid: " + length);
+
+                var msgBuf = new byte[bufLen];
+                StringBuilder msg = new();
+                int recieved = 0;
+                // This has 3 layers of checks for really no reason :)
+                while ((recieved = _stream.Read(msgBuf, 0, bufLen)) > 0)
+                {
+                    length -= recieved;
+                    msg.Append(Encoding.UTF8.GetString(msgBuf));
+                    if (recieved < bufLen || length <= 0) break;
+                }
+
+                var msgStr = msg.ToString();
+                var jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
+                if (jsonMsg is null)
+                    throw new InvalidDataException("Malformed recieved message: " + msgStr);
+                OnMessageReceived(jsonMsg);
+            }
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            OnDisconnected(_serverEndpoint);
+        }
     }
 
     /// <summary>
