@@ -128,6 +128,7 @@ public class Server
     {
         lock (_clientsLock)
         {
+            _clients.Remove(client);
             //TODO
         }
 
