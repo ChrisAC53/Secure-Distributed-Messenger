@@ -196,6 +196,12 @@ public class Client
     public void Disconnect()
     {
         // TODO error catching / handling
-        throw new NotImplementedException("Implement Disconnect() - see TODO in comments above");
+        if (!IsConnected || _cancellationTokenSource is null || _client is null)
+            throw new InvalidOperationException("Cannot disconnect client that is not connected");
+        if (_stream is null)
+            throw new InvalidOperationException("Cannot have null input stream before disconnecting");
+        _cancellationTokenSource.Cancel();
+        _stream.Close();
+        _client.Close();
     }
 }
