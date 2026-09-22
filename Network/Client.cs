@@ -1,4 +1,4 @@
-// [Your Name Here]
+// Logan Penza
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 1: Threading & Basic Networking
@@ -171,7 +171,18 @@ public class Client
     /// </summary>
     public void Send(Message message)
     {
-        throw new NotImplementedException("Implement Send() - see TODO in comments above");
+        // TODO error catching / handling
+        if (_stream is null)
+            throw new InvalidOperationException("Cannot have null input stream before sending message");
+        if (!IsConnected)
+            throw new InvalidOperationException("Client can not send message while disconnected");
+        var json_msg = JsonSerializer.Serialize(message);
+        var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
+        var len = json_msg.Length;
+        var bytes_len = BitConverter.GetBytes(len);
+
+        _stream.Write(bytes_len, 0, 4);
+        _stream.Write(bytes_msg, 0, len);
     }
 
     /// <summary>
@@ -184,6 +195,7 @@ public class Client
     /// </summary>
     public void Disconnect()
     {
+        // TODO error catching / handling
         throw new NotImplementedException("Implement Disconnect() - see TODO in comments above");
     }
 }
