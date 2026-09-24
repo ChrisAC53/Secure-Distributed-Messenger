@@ -116,7 +116,7 @@ public class Server
     /// <summary>
     /// Clean up a disconnected client.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Remove the client from _clients (with proper locking)
     /// 2. Close the client connection
     /// 3. Invoke OnClientDisconnected event
@@ -129,10 +129,9 @@ public class Server
         lock (_clientsLock)
         {
             _clients.Remove(client);
-            //TODO
         }
-
-        throw new NotImplementedException("Implement DisconnectClient() - see TODO in comments above");
+        client.Close();
+        OnClientDisconnected?.Invoke(endpoint);
     }
 
     /// <summary>
