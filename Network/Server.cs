@@ -165,6 +165,8 @@ public class Server
     /// </summary>
     public void Stop()
     {
+        _cancellationTokenSource?.Cancel();
+        _listener?.Stop();
         throw new NotImplementedException("Implement Stop() - see TODO in comments above");
     }
 
