@@ -78,9 +78,7 @@ public class Client
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
 
-        if (OnConnected is null)
-            throw new InvalidOperationException("Cannot run `ConnectAsync` with null `OnConnected` event");
-        OnConnected(_serverEndpoint);
+        OnConnected?.Invoke(_serverEndpoint);
         _ = ReceiveAsync();
         return true;
     }
@@ -111,8 +109,6 @@ public class Client
     private async Task ReceiveAsync()
     {
         // TODO error catching / handling
-        if (OnMessageReceived is null || OnDisconnected is null)
-            throw new InvalidOperationException("Cannot have null class events before calling `ReceiveAsync()`");
         if (_stream is null)
             throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
         if (_serverEndpoint is null)
@@ -144,13 +140,13 @@ public class Client
                 var jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed recieved message: " + msgStr);
-                OnMessageReceived(jsonMsg);
+                OnMessageReceived?.Invoke(jsonMsg);
             }
         }
         catch (OperationCanceledException) { }
         finally
         {
-            OnDisconnected(_serverEndpoint);
+            OnDisconnected?.Invoke(_serverEndpoint);
         }
     }
 
