@@ -23,40 +23,74 @@ namespace SecureMessenger.UI;
 /// </summary>
 public class ConsoleUI
 {
+
+    /// <summary>
+    /// Display a message to the console.
+    ///
+    /// This handles properly escaping newlines: a message that spans multiple
+    /// lines is indented with a "> " on each line.
+    /// </summary>
+    private void formatContent(string content) {
+        string[] lines = content.Split('\n');
+        switch (lines.Length) {
+            case 0:
+                // [Sender          @ HH:mm:ss]
+                Console.WriteLine();
+                break;
+            case 1:
+                // [Sender          @ HH:mm:ss]: Hello!
+                Console.Write(": ");
+                Console.WriteLine(lines[0]);
+                break;
+            default:
+                // [Sender          @ HH:mm:ss]:
+                // > this is my
+                // > multiline message
+                Console.WriteLine(":");
+                foreach (string line in lines) {
+                    Console.Write("> ");
+                    Console.WriteLine(line);
+                }
+        }
+    }
+
     /// <summary>
     /// Display a received message to the console.
     ///
-    /// TODO: Implement the following:
-    /// 1. Format the message nicely, e.g.: "[14:30:25] Alice: Hello!"
-    /// 2. Use message.Timestamp.ToString("HH:mm:ss") for time format
-    /// 3. Print to console
+    /// The message will be properly escaped and indented for multiline messages.
+    /// User messages have their message header in brackets.
     /// </summary>
     public void DisplayMessage(Message message)
     {
-        throw new NotImplementedException("Implement DisplayMessage() - see TODO in comments above");
+        if (message.Type != MessageType.Text) return;
+        Console.Write($"[{message.Sender:16.16} @ {message.Timestamp:HH:mm:ss}]");
+        formatContent(message.Content);
     }
 
     /// <summary>
     /// Display a system message to the console.
     ///
-    /// TODO: Implement the following:
-    /// 1. Print in a distinct format, e.g.: "[System] Server started on port 5000"
+    /// System messages are indented and have a system message header in braces.
     /// </summary>
     public void DisplaySystem(string message)
     {
-        throw new NotImplementedException("Implement DisplaySystem() - see TODO in comments above");
+        Console.Write($"{{System Message    @ {DateTIme.Now:HH:mm:ss}}}");
+        formatContent(message);
     }
 
     /// <summary>
     /// Show available commands to the user.
-    ///
-    /// TODO: Implement the following:
-    /// 1. Print a formatted help message showing all available commands
-    /// 2. Include: /connect, /listen, /peers, /history, /quit
     /// </summary>
     public void ShowHelp()
     {
-        throw new NotImplementedException("Implement ShowHelp() - see TODO in comments above");
+        Console.WriteLine("Available commands:");
+        Console.WriteLine("  /connect <host> <port> - connect to a server at the given host and port");
+        Console.WriteLine("  /listen <port>         - start a server listening on the given port");
+        Console.WriteLine("  /peers                 - list connected peers");
+        Console.WriteLine("  /history               - show message history");
+        Console.WriteLine("  /exit                  - exit the program")
+        Console.WriteLine("  /quit                  - exit the program");
+        Console.WriteLine("  /help                  - show this help message");
     }
 
     /// <summary>
