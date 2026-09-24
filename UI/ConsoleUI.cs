@@ -51,6 +51,7 @@ public class ConsoleUI
                     Console.Write("> ");
                     Console.WriteLine(line);
                 }
+                break;
         }
     }
 
@@ -74,7 +75,7 @@ public class ConsoleUI
     /// </summary>
     public void DisplaySystem(string message)
     {
-        Console.Write($"{{System Message    @ {DateTIme.Now:HH:mm:ss}}}");
+        Console.Write($"{{System Message    @ {DateTime.Now:HH:mm:ss}}}");
         formatContent(message);
     }
 
@@ -88,7 +89,7 @@ public class ConsoleUI
         Console.WriteLine("  /listen <port>         - start a server listening on the given port");
         Console.WriteLine("  /peers                 - list connected peers");
         Console.WriteLine("  /history               - show message history");
-        Console.WriteLine("  /exit                  - exit the program")
+        Console.WriteLine("  /exit                  - exit the program");
         Console.WriteLine("  /quit                  - exit the program");
         Console.WriteLine("  /help                  - show this help message");
     }
@@ -118,7 +119,84 @@ public class ConsoleUI
     /// </summary>
     public CommandResult ParseCommand(string input)
     {
-        throw new NotImplementedException("Implement ParseCommand() - see TODO in comments above");
+        CommandResult result = new CommandResult();
+        if (input.StartsWith("/"))
+        {
+            result.IsCommand = true;
+            result.CommandType = CommandType.Unknown;
+            string[] words = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            switch (words[0]) {
+                case "/connect":
+                    if (words.Length == 3)
+                    {
+                        result.CommandType = CommandType.Connect;
+                        result.Args = new string[] { words[1], words[2] };
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /connect <host> <port>");
+                    }
+                    break;
+                case "/listen":
+                    if (words.Length == 2)
+                    {
+                        result.CommandType = CommandType.Listen;
+                        result.Args = new string[] { words[1] };
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /listen <port>");
+                    }
+                    break;
+                case "/peers":
+                    if (words.Length == 1)
+                    {
+                        result.CommandType = CommandType.Peers;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /peers");
+                    }
+                    break;
+                case "/history":
+                    if (words.Length == 1)
+                    {
+                        result.CommandType = CommandType.History;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /history");
+                    }
+                    break;
+                case "/quit":
+                case "/exit":
+                    if (words.Length == 1)
+                    {
+                        result.CommandType = CommandType.Quit;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /quit");
+                    }
+                    break;
+                case "/help":
+                    if (words.Length == 1)
+                    {
+                        result.CommandType = CommandType.Help;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /help");
+                    }
+                    break;
+            }
+        }
+        else
+        {
+            result.IsCommand = false;
+            result.Message = input;
+        }
+        return result;
     }
 }
 
