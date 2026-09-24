@@ -57,7 +57,7 @@ class Program
     // private static Server? _server;
     // private static Client? _client;
     // private static ConsoleUI? _ui;
-    // private static string _username = "User";
+    // private static string _username = "User"; // Limit this to 16 characters
     //
     // Sprint 3 additions:
     // private static PeerDiscovery? _peerDiscovery;
