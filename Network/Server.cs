@@ -82,6 +82,8 @@ public class Server
     /// </summary>
     private async Task AcceptClientsAsync()
     {
+        //TODO
+
         throw new NotImplementedException("Implement AcceptClientsAsync() - see TODO in comments above");
     }
 
@@ -156,7 +158,7 @@ public class Server
     /// <summary>
     /// Stop the server and close all connections.
     ///
-    /// TODO: Implement the following:
+    /// TODO: Test
     /// 1. Cancel the cancellation token
     /// 2. Stop the listener
     /// 3. Set IsListening to false
@@ -167,7 +169,15 @@ public class Server
     {
         _cancellationTokenSource?.Cancel();
         _listener?.Stop();
-        throw new NotImplementedException("Implement Stop() - see TODO in comments above");
+        IsListening = false;
+        
+        lock(_clientsLock){
+            foreach(TcpClient curr in _clients)
+            {
+                curr.Close();
+            }
+            _clients.Clear();
+        }
     }
 
     /// <summary>
