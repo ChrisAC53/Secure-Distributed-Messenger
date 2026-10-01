@@ -20,6 +20,8 @@
 using System.Net;
 using System.Net.Sockets;
 using SecureMessenger.Core;
+using System.Text.Json;
+using System.Text;
 
 namespace SecureMessenger.Network;
 
@@ -158,7 +160,28 @@ public class Server
     /// </summary>
     public void Broadcast(Message message)
     {
-        throw new NotImplementedException("Implement Broadcast() - see TODO in comments above");
+        var msgJson = JsonSerializer.Serialize(message);
+        var bytes = Encoding.UTF8.GetBytes(msgJson);
+        var lenBytes = BitConverter.GetBytes(message.Content.Length);
+        var clientCopies = new TcpClient[_clients.Count];
+        lock (_clientsLock)
+        {
+            _clients.CopyTo(0, clientCopies, 0, _clients.Count);
+        }
+        foreach (TcpClient c in clientCopies)
+        {
+            try
+            {
+                var s = c.GetStream();
+                s.Write(lenBytes, 0, 4);
+                s.Write(bytes, 0, message.Content.Length);
+            }
+            catch (ObjectDisposedException)
+            {
+                DisconnectClient(c, c.Client.RemoteEndPoint?.ToString() ?? "");
+            }
+            catch (IOException) { }
+        }
     }
 
     /// <summary>
