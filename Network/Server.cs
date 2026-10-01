@@ -64,7 +64,13 @@ public class Server
     /// </summary>
     public void Start(int port)
     {
-        throw new NotImplementedException("Implement Start() - see TODO in comments above");
+        Port = port;
+        _cancellationTokenSource = new CancellationTokenSource();
+        _listener = new TcpListener(IPAddress.Any, port);
+        _listener.Start();
+        IsListening = true;
+        _ = Task.Run(() => AcceptClientsAsync());
+        Console.WriteLine("The Server is Listening... hehehe...");
     }
 
     /// <summary>
@@ -170,9 +176,10 @@ public class Server
         _cancellationTokenSource?.Cancel();
         _listener?.Stop();
         IsListening = false;
-        
-        lock(_clientsLock){
-            foreach(TcpClient curr in _clients)
+
+        lock (_clientsLock)
+        {
+            foreach (TcpClient curr in _clients)
             {
                 curr.Close();
             }
