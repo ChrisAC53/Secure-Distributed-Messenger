@@ -79,7 +79,7 @@ public class Client
         _serverEndpoint = host + ":" + port;
 
         OnConnected?.Invoke(_serverEndpoint);
-        _ = ReceiveAsync();
+        _ = Task.Run(() => ReceiveAsync());
         return true;
     }
 
@@ -192,8 +192,8 @@ public class Client
     public void Disconnect()
     {
         // TODO error catching / handling
-        if (!IsConnected || _cancellationTokenSource is null || _client is null)
-            throw new InvalidOperationException("Cannot disconnect client that is not connected");
+        if (_cancellationTokenSource is null || _client is null)
+            throw new InvalidOperationException("Cannot disconnect client without TcpClient or cancelation tokens");
         if (_stream is null)
             throw new InvalidOperationException("Cannot have null input stream before disconnecting");
         _cancellationTokenSource.Cancel();

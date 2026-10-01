@@ -2,9 +2,9 @@
 // CSCI 251 - Secure Distributed Messenger
 // Group Project
 
-using SecureMessenger.Core;
+// using SecureMessenger.Core;
 using SecureMessenger.Network;
-using SecureMessenger.Security;
+// using SecureMessenger.Security;
 using SecureMessenger.UI;
 
 namespace SecureMessenger;
@@ -23,40 +23,73 @@ class Tests
     // private static PeerDiscovery? _peerDiscovery;
     // private static HeartbeatMonitor? _heartbeatMonitor;
 
-    static async Task Main(string[] args)
+    public static async void RunTests()
     {
         Console.WriteLine("Messenger Tests");
         Console.WriteLine("===============");
 
-        // TODO: Initialize components
-        // 1. Create Server for incoming connections
-        // 2. Create Client for outgoing connection
-        // 3. Create ConsoleUI for user interface
-        // 4. (Optional) Create MessageQueue if using producer/consumer pattern
+        // Initialization
+        _server = new Server();
+        _client = new Client();
+        _server.Start(33333);
+        await _client.ConnectAsync("127.0.0.1", 33333);
 
-        // TODO: Subscribe to events
-        // Server events:
-        // - _server.OnClientConnected += endpoint => { ... };
-        // - _server.OnClientDisconnected += endpoint => { ... };
-        // - _server.OnMessageReceived += message => { ... };
-        //
-        // Client events:
-        // - _client.OnConnected += endpoint => { ... };
-        // - _client.OnDisconnected += endpoint => { ... };
-        // - _client.OnMessageReceived += message => { ... };
+        // TODO
+        _server.OnClientConnected += (endpoint) => { /* new connection */ };
+        _server.OnClientDisconnected += (endpoint) => { /* client left */ };
+        _server.OnMessageReceived += (message) => { /* got message */ };
 
-        // TODO: Implement graceful shutdown
-        // 1. Stop the server
-        // 2. Disconnect the client
-        // 3. (Sprint 3) Stop peer discovery and heartbeat monitor
+        _client.OnConnected += (endpoint) => { /* connected to server */ };
+        _client.OnDisconnected += (endpoint) => { /* disconnected */ };
+        _client.OnMessageReceived += (message) => { /* got message */ };
 
-        Console.WriteLine("Goodbye!");
+        // Tests
+        (int passed, int failed) count = (0, 0);
+        var tests = new Func<int>[] {
+            // Insert testing methods here
+            FailTest,
+            SucceedTest,
+            ErrorTest,
+        };
+
+        foreach (Func<int> a in tests)
+        {
+            int exitCode;
+            try { exitCode = a(); }
+            catch
+            {
+                count.failed++;
+                Console.WriteLine("Failed test: " + a.Method.Name);
+                continue;
+            }
+
+            if (exitCode == 0) count.passed++;
+            else
+            {
+                count.failed++;
+                Console.WriteLine("Failed test: " + a.Method.Name);
+            }
+        }
+
+        // Cleanup
+        _server.Stop();
+        _client.Disconnect();
+
+        Console.WriteLine($"Passed {count.passed}; Failed {count.failed}");
     }
 
-    // TODO: Add helper methods as needed
-    // Examples:
-    // - HandleListen(string[] args) - start the server
-    // - HandleConnect(string[] args) - connect to a server
-    // - HandlePeers() - show connection status
-    // - SendMessage(string content) - send to all connections
+    static int SucceedTest()
+    {
+        return 0;
+    }
+
+    static int FailTest()
+    {
+        return 1;
+    }
+
+    static int ErrorTest()
+    {
+        throw new EntryPointNotFoundException("This is a random exception");
+    }
 }
