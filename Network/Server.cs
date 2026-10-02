@@ -90,7 +90,11 @@ public class Server
     /// </summary>
     private async Task AcceptClientsAsync()
     {
-        //TODO
+        while()//TODO
+        {
+            TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
+            String endpoint = client.Client.RemoteEndPoint
+        }
 
         throw new NotImplementedException("Implement AcceptClientsAsync() - see TODO in comments above");
     }
