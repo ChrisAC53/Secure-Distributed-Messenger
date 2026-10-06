@@ -90,10 +90,17 @@ public class Server
     /// </summary>
     private async Task AcceptClientsAsync()
     {
-        while()//TODO
+        while(_cancellationTokenSource!.IsCancellationRequested)
         {
             TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
-            String endpoint = client.Client.RemoteEndPoint
+            String endpoint = client.Client.RemoteEndPoint?.ToString() ?? ""; //Default to empty string if null
+            lock (_clientsLock)
+            {
+                _clients.Add(client);
+            }
+            //TODO onClientConnected event?
+            _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
+            
         }
 
         throw new NotImplementedException("Implement AcceptClientsAsync() - see TODO in comments above");
