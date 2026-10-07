@@ -183,6 +183,16 @@ class Program
                         break;
                 }
             }
+            else if (_client.IsConnected)
+            {
+                Message msg = new();
+                msg.Content = input;
+                _client.Send(msg);
+            }
+            else
+            {
+                Console.WriteLine("Cannot send message because client is disconnected.");
+            }
         }
 
         // TODO: Implement graceful shutdown
