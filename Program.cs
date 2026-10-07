@@ -52,6 +52,10 @@ namespace SecureMessenger;
 /// </summary>
 class Program
 {
+    private static Server _server = new();
+    private static Client _client = new();
+    private static ConsoleUI _ui = new();
+
     // TODO: Declare your components as fields for access across methods
     // Sprint 1-2 components:
     // private static Server? _server;
@@ -107,19 +111,29 @@ class Program
             var input = Console.ReadLine();
             if (string.IsNullOrEmpty(input)) continue;
 
-            // Temporary basic command handling - replace with full implementation
-            switch (input.ToLower())
+            CommandResult command = _ui.ParseCommand(input);
+
+            if (command.IsCommand)
             {
-                case "/quit":
-                case "/exit":
-                    running = false;
-                    break;
-                case "/help":
-                    ShowHelp();
-                    break;
-                default:
-                    Console.WriteLine("Command not yet implemented. See TODO comments.");
-                    break;
+                switch (command.CommandType)
+                {
+                    case CommandType.Connect:
+                        break;
+                    case CommandType.Listen:
+                        break;
+                    case CommandType.ListPeers:
+                        Console.WriteLine("/peers not implemented until Sprint 3.");
+                        break;
+                    case CommandType.History:
+                        Console.WriteLine("/history not implemented until Sprint 3.");
+                        break;
+                    case CommandType.Quit:
+                        running = false;
+                        break;
+                    case CommandType.Help:
+                        _ui.ShowHelp();
+                        break;
+                }
             }
         }
 
@@ -129,26 +143,6 @@ class Program
         // 3. (Sprint 3) Stop peer discovery and heartbeat monitor
 
         Console.WriteLine("Goodbye!");
-    }
-
-    /// <summary>
-    /// Display help information.
-    /// Replace this with ConsoleUI.ShowHelp() once implemented.
-    /// </summary>
-    private static void ShowHelp()
-    {
-        Console.WriteLine("\nAvailable Commands:");
-        Console.WriteLine("  /connect <ip> <port>  - Connect to another messenger");
-        Console.WriteLine("  /listen <port>        - Start listening for connections");
-        Console.WriteLine("  /peers                - Show connection status");
-        Console.WriteLine("  /history              - View message history (Sprint 3)");
-        Console.WriteLine("  /quit                 - Exit the application");
-        Console.WriteLine();
-        Console.WriteLine("Sprint Progression:");
-        Console.WriteLine("  Sprint 1: Basic /connect and /listen with message sending");
-        Console.WriteLine("  Sprint 2: Messages are encrypted end-to-end");
-        Console.WriteLine("  Sprint 3: Automatic peer discovery and reconnection");
-        Console.WriteLine();
     }
 
     // TODO: Add helper methods as needed
