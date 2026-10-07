@@ -80,14 +80,28 @@ class Program
 
         // TODO: Subscribe to events
         // Server events:
-        // - _server.OnClientConnected += endpoint => { ... };
-        // - _server.OnClientDisconnected += endpoint => { ... };
-        // - _server.OnMessageReceived += message => { ... };
+        _server.OnClientConnected += endpoint => {
+            _ui.DisplaySystem($"Client connected: {endpoint}");
+        };
+        _server.OnClientDisconnected += endpoint => {
+            _ui.DisplaySystem($"Client disconnected: {endpoint}");
+        };
+        _server.OnMessageReceived += message => {
+            _ui.DisplayMessage(message);
+        };
         //
         // Client events:
-        // - _client.OnConnected += endpoint => { ... };
-        // - _client.OnDisconnected += endpoint => { ... };
-        // - _client.OnMessageReceived += message => { ... };
+        _client.OnConnected += endpoint => {
+            _ui.DisplaySystem($"Connected to: {endpoint}");
+        };
+        _client.OnDisconnected += endpoint => {
+            _ui.DisplaySystem($"Disconnected from: {endpoint}");
+        };
+        _client.OnMessageReceived += message => {
+            _ui.DisplayMessage(message);
+        };
+
+
 
         Console.WriteLine("Type /help for available commands");
         Console.WriteLine();
@@ -155,7 +169,7 @@ class Program
                             }
                         }
                         break;
-                    case CommandType.ListPeers:
+                    case CommandType.Peers:
                         Console.WriteLine("/peers not implemented until Sprint 3.");
                         break;
                     case CommandType.History:
