@@ -100,7 +100,8 @@ public class Server
             }
             //TODO onClientConnected event?
             _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
-            
+            //TODO Catch OPerationCanceledException
+            //TODO catch other execeptions
         }
 
         throw new NotImplementedException("Implement AcceptClientsAsync() - see TODO in comments above");
@@ -131,6 +132,32 @@ public class Server
     /// </summary>
     private async Task ReceiveFromClientAsync(TcpClient client, string endpoint)
     {
+        NetworkStream clientStream = client.GetStream();
+        var lengthPrefix = new byte[4];
+
+        while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))//TODO not cancelled?
+        {
+            try
+            {
+                int prefixCount = 0;
+                while(prefixCount < 4)
+                {
+                    //TODO
+                }
+                //TODO
+                JsonSerializer.Deserialize()
+                //TODO onmessageRecieved event
+            } catch (OperationCanceledException)
+            {
+                //TODO
+            } catch (IOException) //TODO do I need this? or what other exceptions?
+            {
+                //TODO
+            } finally
+            {
+                DisconnectClient(client, endpoint);
+            }
+        }
         throw new NotImplementedException("Implement ReceiveFromClientAsync() - see TODO in comments above");
     }
 
