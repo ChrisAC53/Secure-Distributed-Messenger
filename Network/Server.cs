@@ -92,16 +92,25 @@ public class Server
     {
         while(_cancellationTokenSource!.IsCancellationRequested)
         {
-            TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
-            String endpoint = client.Client.RemoteEndPoint?.ToString() ?? ""; //Default to empty string if null
-            lock (_clientsLock)
+            try
             {
-                _clients.Add(client);
+                TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
+                String endpoint = client.Client.RemoteEndPoint?.ToString() ?? ""; //Default to empty string if null
+                lock (_clientsLock)
+                {
+                    _clients.Add(client);
+                }
+                //TODO onClientConnected event?
+                _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
+                //TODO Catch OPerationCanceledException
+                //TODO catch other execeptions
+            } catch (OperationCanceledException)
+            {
+                //TODO normal shutdown?
+            } catch (Exception)
+            {
+                //TODO
             }
-            //TODO onClientConnected event?
-            _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
-            //TODO Catch OPerationCanceledException
-            //TODO catch other execeptions
         }
 
         throw new NotImplementedException("Implement AcceptClientsAsync() - see TODO in comments above");
@@ -142,7 +151,9 @@ public class Server
                 int prefixCount = 0;
                 while(prefixCount < 4)
                 {
-                    //TODO
+                    int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount);
+                    //TODO if read == 0?
+                    prefixCount += read;
                 }
                 //TODO
                 JsonSerializer.Deserialize()

@@ -120,7 +120,7 @@ public class Client
             while (IsConnected)
             {
                 var lengthBuf = new byte[4];
-                if (_stream.Read(lengthBuf, 0, 4) == 0) break; //TODO while loop tihs bitch
+                if (_stream.Read(lengthBuf, 0, 4) == 0) break; //TODO while loop tihs bitch. Also should this not be readasynch?
                 int length = BitConverter.ToInt32(lengthBuf);
                 if (length <= 0 || 1_000_000 <= length)
                     throw new InvalidDataException("Length of recieved message invalid: " + length);
