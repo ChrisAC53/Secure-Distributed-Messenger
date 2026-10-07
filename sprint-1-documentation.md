@@ -21,7 +21,8 @@
 
 ### Building the Project
 ```
-[Commands to build the project]
+dotnet restore
+dotnet build
 ```
 
 ---
@@ -30,13 +31,12 @@
 
 ### Starting the Application
 ```
-[Commands to run the application]
+dotnet run
 ```
 
-### Command Line Arguments (if any)
-| Argument | Description | Example |
-|----------|-------------|---------|
-| | | |
+### Command Line Arguments
+
+None
 
 ---
 
@@ -47,7 +47,8 @@
 | `/connect <ip> <port>` | Connect to a peer | `/connect 192.168.1.100 5000` |
 | `/listen <port>` | Start listening for connections | `/listen 5000` |
 | `/quit` | Exit the application | `/quit` |
-| | | |
+| `/exit` | Exit the application | `/exit` |
+| `/help` | Show help | `/help` |
 
 ---
 
