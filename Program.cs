@@ -118,8 +118,42 @@ class Program
                 switch (command.CommandType)
                 {
                     case CommandType.Connect:
+                        if (_client.IsConnected)
+                        {
+                            Console.WriteLine("Client is already connected.");
+                        }
+                        else
+                        {
+                            int port = 0;
+                            bool success = Int32.TryParse(command.Args[1], out port);
+                            if (success)
+                            {
+                                await _client.ConnectAsync(command.Args[0], port);
+                            }
+                            else
+                            {
+                                Console.WriteLine("Invalid port number.");
+                            }
+                        }
                         break;
                     case CommandType.Listen:
+                        if (_server.IsListening)
+                        {
+                            Console.WriteLine("Server is already listening.");
+                        }
+                        else
+                        {
+                            int port = 0;
+                            bool success = Int32.TryParse(command.Args[1], out port);
+                            if (success)
+                            {
+                                _server.Start(port);
+                            }
+                            else
+                            {
+                                Console.WriteLine("Invalid port number.");
+                            }
+                        }
                         break;
                     case CommandType.ListPeers:
                         Console.WriteLine("/peers not implemented until Sprint 3.");
