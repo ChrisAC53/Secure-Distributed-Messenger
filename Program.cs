@@ -158,7 +158,7 @@ class Program
                         else
                         {
                             int port = 0;
-                            bool success = Int32.TryParse(command.Args[1], out port);
+                            bool success = Int32.TryParse(command.Args[0], out port);
                             if (success)
                             {
                                 _server.Start(port);
