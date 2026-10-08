@@ -125,7 +125,7 @@ public class Client
                 var lengthBuf = new byte[4];
                 for (int lenBytesRead = 0; lenBytesRead < 4;)
                 {
-                    int numRead = await _stream.ReadAsync(lengthBuf, 0, 4);
+                    int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead);
                     if (numRead == 0)
                     {
                         this.Disconnect();
@@ -139,26 +139,32 @@ public class Client
 
                 var msgBuf = new byte[bufLen];
                 StringBuilder msg = new();
-                int recieved = 0;
-                // This has 3 layers of checks for really no reason :)
-                while ((recieved = await _stream.ReadAsync(msgBuf, 0, bufLen)) > 0)
+                for (int totalRecieved = 0, recieved = 0; totalRecieved < length; totalRecieved += recieved)
                 {
-                    length -= recieved;
+                    if (totalRecieved > bufLen)
+                        throw new IOException("Recieved more bytes than expected");
+                    recieved = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalRecieved));
+                    if (recieved == 0)
+                        break;
+
                     msg.Append(Encoding.UTF8.GetString(msgBuf));
-                    if (recieved < bufLen || length <= 0) break;
                 }
 
-                var msgStr = msg.ToString();
+                var msgStr = msg.ToString().TrimEnd('\0');
                 var jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed recieved message: " + msgStr);
                 OnMessageReceived?.Invoke(jsonMsg);
             }
         }
-        catch (Exception) { }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
         finally
         {
             OnDisconnected?.Invoke(_serverEndpoint);
+            this.Disconnect();
         }
     }
 

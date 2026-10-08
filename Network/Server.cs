@@ -90,7 +90,7 @@ public class Server
     /// </summary>
     private async Task AcceptClientsAsync()
     {
-        while(!(_cancellationTokenSource!.IsCancellationRequested))
+        while (!(_cancellationTokenSource!.IsCancellationRequested))
         {
             try
             {
@@ -102,10 +102,12 @@ public class Server
                 }
                 OnClientConnected?.Invoke(endpoint);
                 _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
-            } catch (OperationCanceledException)
+            }
+            catch (OperationCanceledException)
             {
                 break;
-            } catch (Exception e)
+            }
+            catch (Exception e)
             {
                 Console.WriteLine(e.ToString());
             }
@@ -145,10 +147,11 @@ public class Server
             {
                 var lengthPrefix = new byte[4];
                 int prefixCount = 0;
-                while(prefixCount < 4)
+                while (prefixCount < 4)
                 {
                     int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount);
-                    if (read == 0) {
+                    if (read == 0)
+                    {
                         return;
                     }
                     prefixCount += read;
@@ -157,7 +160,7 @@ public class Server
                 int length = BitConverter.ToInt32(lengthPrefix);
                 var payload = new byte[length];
                 int payloadCount = 0;
-                while(payloadCount < length)
+                while (payloadCount < length)
                 {
                     int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount);
                     if (read == 0)
@@ -169,17 +172,18 @@ public class Server
 
                 String temp = Encoding.UTF8.GetString(payload);
                 var message = JsonSerializer.Deserialize<Message>(temp);
-                if(message != null)
+                if (message != null)
                 {
                     OnMessageReceived?.Invoke(message);
                 }
             }
-        } catch (OperationCanceledException)
-        {
-        } catch (Exception e)
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e)
         {
             Console.WriteLine(e.ToString());
-        } finally
+        }
+        finally
         {
             DisconnectClient(client, endpoint);
         }
@@ -224,7 +228,7 @@ public class Server
     {
         var msgJson = JsonSerializer.Serialize(message);
         var bytes = Encoding.UTF8.GetBytes(msgJson);
-        var lenBytes = BitConverter.GetBytes(message.Content.Length);
+        var lenBytes = BitConverter.GetBytes(msgJson.Length);
         var clientCopies = new TcpClient[_clients.Count];
         lock (_clientsLock)
         {
@@ -236,7 +240,7 @@ public class Server
             {
                 var s = c.GetStream();
                 s.Write(lenBytes, 0, 4);
-                s.Write(bytes, 0, message.Content.Length);
+                s.Write(bytes, 0, msgJson.Length);
             }
             catch (ObjectDisposedException)
             {
