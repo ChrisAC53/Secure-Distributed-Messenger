@@ -57,37 +57,39 @@ None
 ### Threading Model
 [Describe your threading approach - which threads exist and what each does]
 
-- **Main Thread:** [Functions as a wrapper to main funciton. Because main is
+- **Main Thread:** Functions as a wrapper to main funciton. Because main is
                     defined as an async task, the main thread blocks and the
                     body of main is added as a task to the thread pool to be
-                    processed by worker threads]
-- **Receive Thread:** [We do not use a receive or send thread as we use thread 
-                    pools, which allows us to have .NET use background threads 
-                    to manage and process tasks, including receiving/sending]
+                    processed by worker threads
+- **Receive Thread:** We do not use a receive or send thread as we use thread
+                    pools, which allows us to have .NET use background threads
+                    to manage and process tasks, including receiving/sending
 - **Send Thread:** [See above explanation]
 - [Additional threads...]
 
 ### Thread-Safe Message Queue
-We did not implement the thread-safe message queue class for sprint 1, instead 
+
+We did not implement the thread-safe message queue class for sprint 1, instead
 when recieving commands we immediately handle/process it.
 
 ---
 
 ## Features Implemented
 
-- [ X ] Multi-threaded architecture
+- [X] Multi-threaded architecture
 - [ ] Thread-safe message queue
-- [ X ] TCP server (listen for connections)
-- [ X ] TCP client (connect to peers)
-- [ X ] Send/receive text messages
-- [ X ] Graceful disconnection handling
-- [ X ] Console UI with commands
+- [X] TCP server (listen for connections)
+- [X] TCP client (connect to peers)
+- [X] Send/receive text messages
+- [X] Graceful disconnection handling
+- [X] Console UI with commands
 
 ---
 
 ## Testing Performed
 
 ### Test Cases
+
 | Test | Expected Result | Actual Result | Pass/Fail |
 |------|-----------------|---------------|-----------|
 | Two instances can connect | Connection established | | |
