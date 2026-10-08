@@ -88,6 +88,7 @@ class Program
         };
         _server.OnMessageReceived += message => {
             _ui.DisplayMessage(message);
+            _server.Broadcast(message);
         };
         //
         // Client events:
