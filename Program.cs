@@ -56,7 +56,6 @@ class Program
     private static Client _client = new();
     private static ConsoleUI _ui = new();
 
-    // TODO: Declare your components as fields for access across methods
     // Sprint 1-2 components:
     // private static Server? _server;
     // private static Client? _client;
@@ -72,7 +71,6 @@ class Program
         Console.WriteLine("Secure Distributed Messenger");
         Console.WriteLine("============================");
 
-        // TODO: Initialize components
         // 1. Create Server for incoming connections
         // 2. Create Client for outgoing connection
         // 3. Create ConsoleUI for user interface
@@ -111,7 +109,6 @@ class Program
         bool running = true;
         while (running)
         {
-            // TODO: Implement the main input loop
             // 1. Read a line from the console
             // 2. Skip empty input
             // 3. Parse the input using ConsoleUI.ParseCommand()
