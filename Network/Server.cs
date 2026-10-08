@@ -149,7 +149,6 @@ public class Server
                 {
                     int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount);
                     if (read == 0) {
-                        DisconnectClient(client, endpoint);
                         return;
                     }
                     prefixCount += read;
@@ -163,7 +162,6 @@ public class Server
                     int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount);
                     if (read == 0)
                     {
-                        DisconnectClient(client, endpoint);
                         return;
                     }
                     payloadCount += read;
