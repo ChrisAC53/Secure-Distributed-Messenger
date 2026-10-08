@@ -90,7 +90,7 @@ public class Server
     /// </summary>
     private async Task AcceptClientsAsync()
     {
-        while(_cancellationTokenSource!.IsCancellationRequested)
+        while(!(_cancellationTokenSource!.IsCancellationRequested))
         {
             try
             {
