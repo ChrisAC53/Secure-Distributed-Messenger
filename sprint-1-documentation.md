@@ -69,13 +69,13 @@ None
 
 ## Features Implemented
 
-- [ ] Multi-threaded architecture
+- [ X ] Multi-threaded architecture
 - [ ] Thread-safe message queue
-- [ ] TCP server (listen for connections)
-- [ ] TCP client (connect to peers)
-- [ ] Send/receive text messages
-- [ ] Graceful disconnection handling
-- [ ] Console UI with commands
+- [ X ] TCP server (listen for connections)
+- [ X ] TCP client (connect to peers)
+- [ X ] Send/receive text messages
+- [ X ] Graceful disconnection handling
+- [ X ] Console UI with commands
 
 ---
 
