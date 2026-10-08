@@ -23,7 +23,7 @@ namespace SecureMessenger.UI;
 /// </summary>
 public class ConsoleUI
 {
-
+    private static readonly int _senderLength = 16;
     /// <summary>
     /// Display a message to the console.
     ///
@@ -56,6 +56,14 @@ public class ConsoleUI
     }
 
     /// <summary>
+    /// Print a prompt.
+    /// </summary>
+    public void ShowPrompt() {
+        Console.Out.Write("\n>>> ");
+        Console.Out.Flush();
+    }
+
+    /// <summary>
     /// Display a received message to the console.
     ///
     /// The message will be properly escaped and indented for multiline messages.
@@ -64,7 +72,8 @@ public class ConsoleUI
     public void DisplayMessage(Message message)
     {
         if (message.Type != MessageType.Text) return;
-        Console.Write($"[{message.Sender:16.16} @ {message.Timestamp:HH:mm:ss}]");
+        string sender = message.Sender.PadRight(_senderLength).Substring(0, _senderLength);
+        Console.Write($"\r[{sender} @ {message.Timestamp:HH:mm:ss}]");
         formatContent(message.Content);
     }
 
@@ -75,7 +84,7 @@ public class ConsoleUI
     /// </summary>
     public void DisplaySystem(string message)
     {
-        Console.Write($"{{System Message    @ {DateTime.Now:HH:mm:ss}}}");
+        Console.Write($"\r{{System Message   @ {DateTime.Now:HH:mm:ss}}}");
         formatContent(message);
     }
 
@@ -148,6 +157,17 @@ public class ConsoleUI
                         Console.WriteLine("Usage: /listen <port>");
                     }
                     break;
+                case "/user":
+                    if (words.Length == 2)
+                    {
+                        result.CommandType = CommandType.User;
+                        result.Args = new string[] { words[1] };
+                    }
+                    else
+                    {
+                        Console.WriteLine("Usage: /user <port>");
+                    }
+                    break;
                 case "/peers":
                     if (words.Length == 1)
                     {
@@ -208,6 +228,7 @@ public enum CommandType
     Unknown,
     Connect,
     Listen,
+    User,
     Peers,
     History,
     Help,

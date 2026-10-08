@@ -55,13 +55,8 @@ class Program
     private static Server _server = new();
     private static Client _client = new();
     private static ConsoleUI _ui = new();
+    private static string _username = "User";
 
-    // Sprint 1-2 components:
-    // private static Server? _server;
-    // private static Client? _client;
-    // private static ConsoleUI? _ui;
-    // private static string _username = "User"; // Limit this to 16 characters
-    //
     // Sprint 3 additions:
     // private static PeerDiscovery? _peerDiscovery;
     // private static HeartbeatMonitor? _heartbeatMonitor;
@@ -76,34 +71,40 @@ class Program
         // 3. Create ConsoleUI for user interface
         // 4. (Optional) Create MessageQueue if using producer/consumer pattern
 
-        // TODO: Subscribe to events
         // Server events:
         _server.OnClientConnected += endpoint => {
             _ui.DisplaySystem($"Client connected: {endpoint}");
+            _ui.ShowPrompt();
         };
         _server.OnClientDisconnected += endpoint => {
             _ui.DisplaySystem($"Client disconnected: {endpoint}");
+            _ui.ShowPrompt();
         };
         _server.OnMessageReceived += message => {
             _ui.DisplayMessage(message);
             _server.Broadcast(message);
+            _ui.ShowPrompt();
         };
         //
         // Client events:
         _client.OnConnected += endpoint => {
             _ui.DisplaySystem($"Connected to: {endpoint}");
+            _ui.ShowPrompt();
         };
         _client.OnDisconnected += endpoint => {
             _ui.DisplaySystem($"Disconnected from: {endpoint}");
+            _ui.ShowPrompt();
         };
         _client.OnMessageReceived += message => {
             _ui.DisplayMessage(message);
+            _ui.ShowPrompt();
         };
 
 
 
         Console.WriteLine("Type /help for available commands");
         Console.WriteLine();
+        _ui.ShowPrompt();
 
         // Main loop - handle user input
         bool running = true;
@@ -137,10 +138,10 @@ class Program
                         else
                         {
                             int port = 0;
-                            bool success = Int32.TryParse(command.Args[1], out port);
+                            bool success = Int32.TryParse(command.Args![1], out port);
                             if (success)
                             {
-                                await _client.ConnectAsync(command.Args[0], port);
+                                await _client.ConnectAsync(command.Args![0], port);
                             }
                             else
                             {
@@ -156,7 +157,7 @@ class Program
                         else
                         {
                             int port = 0;
-                            bool success = Int32.TryParse(command.Args[0], out port);
+                            bool success = Int32.TryParse(command.Args![0], out port);
                             if (success)
                             {
                                 _server.Start(port);
@@ -167,17 +168,24 @@ class Program
                             }
                         }
                         break;
+                    case CommandType.User:
+                        _username = command.Args![0];
+                        // _ui.ShowPrompt();
+                        break;
                     case CommandType.Peers:
                         Console.WriteLine("/peers not implemented until Sprint 3.");
+                        // _ui.ShowPrompt();
                         break;
                     case CommandType.History:
                         Console.WriteLine("/history not implemented until Sprint 3.");
+                        // _ui.ShowPrompt();
                         break;
                     case CommandType.Quit:
                         running = false;
                         break;
                     case CommandType.Help:
                         _ui.ShowHelp();
+                        // _ui.ShowPrompt();
                         break;
                 }
             }
@@ -185,12 +193,14 @@ class Program
             {
                 Message msg = new();
                 msg.Content = input;
+                msg.Sender = _username;
                 _client.Send(msg);
             }
             else
             {
                 Console.WriteLine("Cannot send message because client is disconnected.");
             }
+            _ui.ShowPrompt();
         }
 
         // 1. Stop the server
