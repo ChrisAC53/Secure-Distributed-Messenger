@@ -196,18 +196,17 @@ class Program
             }
         }
 
-        // TODO: Implement graceful shutdown
         // 1. Stop the server
         // 2. Disconnect the client
         // 3. (Sprint 3) Stop peer discovery and heartbeat monitor
 
-        Console.WriteLine("Goodbye!");
+        if (_server.IsListening)
+        {
+            _server.Stop();
+        }
+        if (_client.IsConnected)
+        {
+            _client.Disconnect();
+        }
     }
-
-    // TODO: Add helper methods as needed
-    // Examples:
-    // - HandleListen(string[] args) - start the server
-    // - HandleConnect(string[] args) - connect to a server
-    // - HandlePeers() - show connection status
-    // - SendMessage(string content) - send to all connections
 }
