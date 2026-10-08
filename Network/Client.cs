@@ -71,7 +71,6 @@ public class Client
     /// </summary>
     public async Task<bool> ConnectAsync(string host, int port)
     {
-        // TODO exception handling
         _cancellationTokenSource = new();
         _client = new();
         await _client.ConnectAsync(host, port);
@@ -108,7 +107,6 @@ public class Client
     /// </summary>
     private async Task ReceiveAsync()
     {
-        // TODO error catching / handling
         if (_stream is null)
             throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
         if (_serverEndpoint is null)
@@ -117,10 +115,16 @@ public class Client
         const int bufLen = 1024;
         try
         {
-            while (IsConnected)
+        connLoop: while (IsConnected)
             {
                 var lengthBuf = new byte[4];
-                if (_stream.Read(lengthBuf, 0, 4) == 0) break; //TODO while loop tihs bitch. Also should this not be readasynch?
+                for (int lenBytesRead = 0; lenBytesRead < 4;)
+                {
+                    int numRead = await _stream.ReadAsync(lengthBuf, 0, 4);
+                    if (numRead == 0)
+                        goto connLoop;
+                    lenBytesRead += numRead;
+                }
                 int length = BitConverter.ToInt32(lengthBuf);
                 if (length <= 0 || 1_000_000 <= length)
                     throw new InvalidDataException("Length of recieved message invalid: " + length);
@@ -129,7 +133,7 @@ public class Client
                 StringBuilder msg = new();
                 int recieved = 0;
                 // This has 3 layers of checks for really no reason :)
-                while ((recieved = _stream.Read(msgBuf, 0, bufLen)) > 0)
+                while ((recieved = await _stream.ReadAsync(msgBuf, 0, bufLen)) > 0)
                 {
                     length -= recieved;
                     msg.Append(Encoding.UTF8.GetString(msgBuf));
@@ -143,7 +147,7 @@ public class Client
                 OnMessageReceived?.Invoke(jsonMsg);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (Exception) { }
         finally
         {
             OnDisconnected?.Invoke(_serverEndpoint);
@@ -167,7 +171,6 @@ public class Client
     /// </summary>
     public void Send(Message message)
     {
-        // TODO error catching / handling
         if (_stream is null)
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
@@ -191,7 +194,6 @@ public class Client
     /// </summary>
     public void Disconnect()
     {
-        // TODO error catching / handling
         if (_cancellationTokenSource is null || _client is null)
             throw new InvalidOperationException("Cannot disconnect client without TcpClient or cancelation tokens");
         if (_stream is null)
