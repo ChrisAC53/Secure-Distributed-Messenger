@@ -139,9 +139,9 @@ public class Server
     {
         NetworkStream clientStream = client.GetStream();
 
-        while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))//TODO not cancelled?
+        try
         {
-            try
+            while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))
             {
                 var lengthPrefix = new byte[4];
                 int prefixCount = 0;
@@ -175,16 +175,15 @@ public class Server
                 {
                     OnMessageReceived?.Invoke(message);
                 }
-            } catch (OperationCanceledException)
-            {
-                break;
-            } catch (Exception e)
-            {
-                Console.WriteLine(e.ToString());
-            } finally
-            {
-                DisconnectClient(client, endpoint);
             }
+        } catch (OperationCanceledException)
+        {
+        } catch (Exception e)
+        {
+            Console.WriteLine(e.ToString());
+        } finally
+        {
+            DisconnectClient(client, endpoint);
         }
     }
 
