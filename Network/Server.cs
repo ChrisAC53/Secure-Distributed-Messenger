@@ -100,26 +100,22 @@ public class Server
                 {
                     _clients.Add(client);
                 }
-                //TODO onClientConnected event?
+                OnClientConnected?.Invoke(endpoint);
                 _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
-                //TODO Catch OPerationCanceledException
-                //TODO catch other execeptions
             } catch (OperationCanceledException)
             {
-                //TODO normal shutdown?
-            } catch (Exception)
+                break;
+            } catch (Exception e)
             {
-                //TODO
+                Console.WriteLine(e.ToString());
             }
         }
-
-        throw new NotImplementedException("Implement AcceptClientsAsync() - see TODO in comments above");
     }
 
     /// <summary>
     /// Receive loop for a specific client - reads messages until disconnection.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Get the NetworkStream from the client
     /// 2. Create a 4-byte buffer for reading message length
     /// 3. Loop while not cancelled and client is connected:
@@ -142,34 +138,54 @@ public class Server
     private async Task ReceiveFromClientAsync(TcpClient client, string endpoint)
     {
         NetworkStream clientStream = client.GetStream();
-        var lengthPrefix = new byte[4];
 
         while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))//TODO not cancelled?
         {
             try
             {
+                var lengthPrefix = new byte[4];
                 int prefixCount = 0;
                 while(prefixCount < 4)
                 {
                     int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount);
-                    //TODO if read == 0?
+                    if (read == 0) {
+                        DisconnectClient(client, endpoint);
+                        return;
+                    }
                     prefixCount += read;
                 }
-                //TODO
-                JsonSerializer.Deserialize()
-                //TODO onmessageRecieved event
+
+                int length = BitConverter.ToInt32(lengthPrefix);
+                var payload = new byte[length];
+                int payloadCount = 0;
+                while(payloadCount < length)
+                {
+                    int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount);
+                    if (read == 0)
+                    {
+                        DisconnectClient(client, endpoint);
+                        return;
+                    }
+                    payloadCount += read;
+                }
+
+                String temp = Encoding.UTF8.GetString(payload);
+                var message = JsonSerializer.Deserialize<Message>(temp);
+                if(message != null)
+                {
+                    OnMessageReceived?.Invoke(message);
+                }
             } catch (OperationCanceledException)
             {
-                //TODO
-            } catch (IOException) //TODO do I need this? or what other exceptions?
+                break;
+            } catch (Exception e)
             {
-                //TODO
+                Console.WriteLine(e.ToString());
             } finally
             {
                 DisconnectClient(client, endpoint);
             }
         }
-        throw new NotImplementedException("Implement ReceiveFromClientAsync() - see TODO in comments above");
     }
 
     /// <summary>
