@@ -73,7 +73,12 @@ public class Client
     {
         _cancellationTokenSource = new();
         _client = new();
-        await _client.ConnectAsync(host, port);
+        try { await _client.ConnectAsync(host, port); }
+        catch (SocketException e)
+        {
+            Console.WriteLine(e.Message);
+            return false;
+        }
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
 
@@ -122,7 +127,10 @@ public class Client
                 {
                     int numRead = await _stream.ReadAsync(lengthBuf, 0, 4);
                     if (numRead == 0)
+                    {
+                        this.Disconnect();
                         goto connLoop;
+                    }
                     lenBytesRead += numRead;
                 }
                 int length = BitConverter.ToInt32(lengthBuf);
