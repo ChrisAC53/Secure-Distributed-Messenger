@@ -39,6 +39,7 @@ dotnet run --project SecureMessenger.csproj
 - `/peers` - List all known peers
 - `/history` - View message history
 - `/quit` - Exit the application
+- `/exit` - Exit the application
 
 ### Example Session
 ```

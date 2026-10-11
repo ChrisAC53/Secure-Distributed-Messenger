@@ -8,7 +8,7 @@
 - Matthew Cornell - Console User Interface
 - Logan Penza - Basic TCP Communication
 
-**Date:** [Submission Date]
+**Date:** Friday, Oct 09, 2026
 
 ---
 
@@ -16,8 +16,6 @@
 
 ### Prerequisites
 - .NET 9.0
-[List required software, e.g., .NET SDK version]
-- [Any other dependencies]
 
 ### Building the Project
 ```
@@ -55,7 +53,6 @@ None
 ## Architecture Overview
 
 ### Threading Model
-[Describe your threading approach - which threads exist and what each does]
 
 - **Main Thread:** Functions as a wrapper to main funciton. Because main is
                     defined as an async task, the main thread blocks and the
@@ -65,7 +62,6 @@ None
                     pools, which allows us to have .NET use background threads
                     to manage and process tasks, including receiving/sending
 - **Send Thread:** [See above explanation]
-- [Additional threads...]
 
 ### Thread-Safe Message Queue
 
@@ -92,10 +88,10 @@ when recieving commands we immediately handle/process it.
 
 | Test | Expected Result | Actual Result | Pass/Fail |
 |------|-----------------|---------------|-----------|
-| Two instances can connect | Connection established | | |
-| Messages sent and received | Message appears on other instance | | |
-| Disconnection handled | No crash, appropriate message | | |
-| Thread safety under load | No race conditions | | |
+| Two instances can connect | Connection established | Connects | Pass |
+| Messages sent and received | Message appears on other instance | Messages appear | Pass |
+| Disconnection handled | No crash, appropriate message | Disconnects with message to server | Pass |
+| Thread safety under load | No race conditions | Acts as normal | Pass |
 
 ---
 
@@ -110,8 +106,11 @@ when recieving commands we immediately handle/process it.
 ## Video Demo Checklist
 
 Your demo video (3-5 minutes) should show:
-- [ ] Starting two instances of the application
-- [ ] Connecting the instances
-- [ ] Sending messages in both directions
-- [ ] Disconnecting gracefully
+- [x] Starting two instances of the application
+- [x] Connecting the instances
+- [x] Sending messages in both directions
+- [x] Disconnecting gracefully
 - [ ] (Optional) Showing thread-safe behavior under load
+
+> [!NOTE]
+> Demo video included in zip submission
