@@ -170,7 +170,7 @@ public class Server
                     payloadCount += read;
                 }
 
-                String temp = Encoding.UTF8.GetString(payload);
+                string temp = Encoding.UTF8.GetString(payload);
                 var message = JsonSerializer.Deserialize<Message>(temp);
                 if (message != null)
                 {
@@ -234,7 +234,7 @@ public class Server
         {
             _clients.CopyTo(0, clientCopies, 0, _clients.Count);
         }
-        foreach (TcpClient c in clientCopies)
+        foreach (TcpClient c in clientCopies)//TODO interleaving frames? Not sure where we should be locking
         {
             try
             {

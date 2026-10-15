@@ -185,13 +185,14 @@ public class Client
     /// </summary>
     public void Send(Message message)
     {
+        //TODO try/catch specifically IOExceptions
         if (_stream is null)
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
         var json_msg = JsonSerializer.Serialize(message);
         var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
-        var len = json_msg.Length;
+        var len = json_msg.Length; //TODO fix
         var bytes_len = BitConverter.GetBytes(len);
 
         _stream.Write(bytes_len, 0, 4);
