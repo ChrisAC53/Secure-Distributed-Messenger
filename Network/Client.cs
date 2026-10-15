@@ -125,7 +125,7 @@ public class Client
                 var lengthBuf = new byte[4];
                 for (int lenBytesRead = 0; lenBytesRead < 4;)
                 {
-                    int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead);
+                    int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, _cancellationTokenSource!.Token);
                     if (numRead == 0)
                     {
                         this.Disconnect();
@@ -143,7 +143,7 @@ public class Client
                 {
                     if (totalRecieved > bufLen)
                         throw new IOException("Recieved more bytes than expected");
-                    recieved = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalRecieved));
+                    recieved = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalRecieved), _cancellationTokenSource!.Token);
                     if (recieved == 0)
                         break;
 

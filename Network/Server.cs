@@ -72,7 +72,7 @@ public class Server
         _listener.Start();
         IsListening = true;
         _ = Task.Run(() => AcceptClientsAsync());
-        Console.WriteLine("The Server is Listening... hehehe...");
+        Console.WriteLine("The Server is Listening");
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public class Server
                 int prefixCount = 0;
                 while (prefixCount < 4)
                 {
-                    int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount);
+                    int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount, _cancellationTokenSource.Token);
                     if (read == 0)
                     {
                         return;
@@ -162,7 +162,7 @@ public class Server
                 int payloadCount = 0;
                 while (payloadCount < length)
                 {
-                    int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount);
+                    int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount, _cancellationTokenSource.Token);
                     if (read == 0)
                     {
                         return;
