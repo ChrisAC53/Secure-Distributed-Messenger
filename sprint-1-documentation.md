@@ -66,7 +66,7 @@ None
 ### Thread-Safe Message Queue
 
 We did not implement the thread-safe message queue class for sprint 1, instead
-when recieving commands we immediately handle/process it.
+when receiving commands we immediately handle/process it.
 
 ---
 
