@@ -185,7 +185,6 @@ public class Client
     /// </summary>
     public void Send(Message message)
     {
-        //TODO try/catch specifically IOExceptions
         if (_stream is null)
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
@@ -195,8 +194,16 @@ public class Client
         var len = json_msg.Length; //TODO fix
         var bytes_len = BitConverter.GetBytes(len);
 
-        _stream.Write(bytes_len, 0, 4);
-        _stream.Write(bytes_msg, 0, len);
+        try
+        {
+            _stream.Write(bytes_len, 0, 4);
+            _stream.Write(bytes_msg, 0, len);
+        }
+        catch (IOException)
+        {
+            OnDisconnected?.Invoke(_serverEndpoint);
+            this.Disconnect();
+        }
     }
 
     /// <summary>
