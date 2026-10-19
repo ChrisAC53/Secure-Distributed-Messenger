@@ -120,17 +120,15 @@ public class Client
         const int bufLen = 1024;
         try
         {
-        connLoop: while (IsConnected)
+            while (IsConnected)
             {
                 var lengthBuf = new byte[4];
                 for (int lenBytesRead = 0; lenBytesRead < 4;)
                 {
                     int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, _cancellationTokenSource!.Token);
                     if (numRead == 0)
-                    {
-                        this.Disconnect();
-                        goto connLoop;
-                    }
+                        throw new OperationCanceledException();
+
                     lenBytesRead += numRead;
                 }
                 int length = BitConverter.ToInt32(lengthBuf);
@@ -157,6 +155,7 @@ public class Client
                 OnMessageReceived?.Invoke(jsonMsg);
             }
         }
+        catch (OperationCanceledException) { }
         catch (Exception e)
         {
             Console.WriteLine(e.Message);
