@@ -228,7 +228,7 @@ public class Server
     {
         var msgJson = JsonSerializer.Serialize(message);
         var bytes = Encoding.UTF8.GetBytes(msgJson);
-        var lenBytes = BitConverter.GetBytes(msgJson.Length);
+        var lenBytes = BitConverter.GetBytes(bytes.Length);
         lock (_clientsLock)
         {
             foreach (TcpClient c in _clients)
@@ -237,7 +237,7 @@ public class Server
                 {
                     var s = c.GetStream();
                     s.Write(lenBytes, 0, 4);
-                    s.Write(bytes, 0, msgJson.Length);
+                    s.Write(bytes, 0, bytes.Length);
                 }
                 catch (ObjectDisposedException)
                 {

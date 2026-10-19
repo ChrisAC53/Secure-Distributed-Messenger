@@ -141,17 +141,17 @@ public class Client
                 StringBuilder msg = new();
                 for (int totalRecieved = 0, recieved = 0; totalRecieved < length; totalRecieved += recieved)
                 {
-                    if (totalRecieved > bufLen)
-                        throw new IOException("Recieved more bytes than expected");
                     recieved = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalRecieved), _cancellationTokenSource!.Token);
+                    if (recieved > bufLen)
+                        throw new IOException("Recieved more bytes than expected");
                     if (recieved == 0)
                         break;
 
-                    msg.Append(Encoding.UTF8.GetString(msgBuf));
+                    msg.Append(Encoding.UTF8.GetString(msgBuf, 0, recieved));
                 }
 
                 var msgStr = msg.ToString().TrimEnd('\0');
-                var jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
+                Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed recieved message: " + msgStr);
                 OnMessageReceived?.Invoke(jsonMsg);
@@ -191,7 +191,7 @@ public class Client
             throw new InvalidOperationException("Client can not send message while disconnected");
         var json_msg = JsonSerializer.Serialize(message);
         var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
-        var len = json_msg.Length; //TODO fix
+        var len = bytes_msg.Length;
         var bytes_len = BitConverter.GetBytes(len);
 
         try
