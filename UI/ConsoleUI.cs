@@ -30,9 +30,11 @@ public class ConsoleUI
     /// This handles properly escaping newlines: a message that spans multiple
     /// lines is indented with a "> " on each line.
     /// </summary>
-    private void formatContent(string content) {
+    private void formatContent(string content)
+    {
         string[] lines = content.Split('\n');
-        switch (lines.Length) {
+        switch (lines.Length)
+        {
             case 0:
                 // [Sender          @ HH:mm:ss]
                 Console.WriteLine();
@@ -47,7 +49,8 @@ public class ConsoleUI
                 // > this is my
                 // > multiline message
                 Console.WriteLine(":");
-                foreach (string line in lines) {
+                foreach (string line in lines)
+                {
                     Console.Write("> ");
                     Console.WriteLine(line);
                 }
@@ -58,7 +61,8 @@ public class ConsoleUI
     /// <summary>
     /// Print a prompt.
     /// </summary>
-    public void ShowPrompt() {
+    public void ShowPrompt()
+    {
         Console.Out.Write("\n>>> ");
         Console.Out.Flush();
     }
@@ -96,6 +100,7 @@ public class ConsoleUI
         Console.WriteLine("Available commands:");
         Console.WriteLine("  /connect <host> <port> - connect to a server at the given host and port");
         Console.WriteLine("  /listen <port>         - start a server listening on the given port");
+        Console.WriteLine("  /user <name>           - sets the username for the session");
         Console.WriteLine("  /peers                 - list connected peers");
         Console.WriteLine("  /history               - show message history");
         Console.WriteLine("  /exit                  - exit the program");
@@ -134,7 +139,8 @@ public class ConsoleUI
             result.IsCommand = true;
             result.CommandType = CommandType.Unknown;
             string[] words = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            switch (words[0]) {
+            switch (words[0])
+            {
                 case "/connect":
                     if (words.Length == 3)
                     {
