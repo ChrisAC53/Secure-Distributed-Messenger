@@ -229,24 +229,22 @@ public class Server
         var msgJson = JsonSerializer.Serialize(message);
         var bytes = Encoding.UTF8.GetBytes(msgJson);
         var lenBytes = BitConverter.GetBytes(msgJson.Length);
-        var clientCopies = new TcpClient[_clients.Count];
         lock (_clientsLock)
         {
-            _clients.CopyTo(0, clientCopies, 0, _clients.Count);
-        }
-        foreach (TcpClient c in clientCopies)//TODO interleaving frames? Not sure where we should be locking
-        {
-            try
+            foreach (TcpClient c in _clients)
             {
-                var s = c.GetStream();
-                s.Write(lenBytes, 0, 4);
-                s.Write(bytes, 0, msgJson.Length);
+                try
+                {
+                    var s = c.GetStream();
+                    s.Write(lenBytes, 0, 4);
+                    s.Write(bytes, 0, msgJson.Length);
+                }
+                catch (ObjectDisposedException)
+                {
+                    DisconnectClient(c, c.Client.RemoteEndPoint?.ToString() ?? "");
+                }
+                catch (IOException) { }
             }
-            catch (ObjectDisposedException)
-            {
-                DisconnectClient(c, c.Client.RemoteEndPoint?.ToString() ?? "");
-            }
-            catch (IOException) { }
         }
     }
 
