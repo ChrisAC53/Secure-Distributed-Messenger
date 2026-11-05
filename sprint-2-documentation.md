@@ -106,8 +106,8 @@
 ## Features Implemented
 
 - [ ] AES encryption of messages
-- [ ] RSA key pair generation
-- [ ] RSA key exchange
+- [ X ] RSA key pair generation
+- [ X ] RSA key exchange
 - [ ] AES session key exchange (encrypted with RSA)
 - [ ] Message signing
 - [ ] Signature verification
