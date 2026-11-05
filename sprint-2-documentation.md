@@ -1,14 +1,12 @@
 # Sprint 2 Documentation
 ## Secure Distributed Messenger
 
-**Team Name:** [Your Team Name]
+**Team Name:** The Bigs D0G5
 
 **Team Members:**
-- [Name 1] - [Role/Responsibilities]
-- [Name 2] - [Role/Responsibilities]
-- [Name 3] - [Role/Responsibilities]
-- [Name 4] - [Role/Responsibilities]
-- [Name 5] - [Role/Responsibilities]
+- Chris Carmichael - Asymmetric Encryption/Key Exchange Protocol
+- Matthew Cornell - [Role/Responsibilities]
+- Logan Penza - [Role/Responsibilities]
 
 **Date:** [Submission Date]
 
@@ -52,7 +50,8 @@
 ### Key Generation
 [Describe when and how keys are generated]
 
-- **RSA Key Pair:** [When generated, how stored]
+- **RSA Key Pair:** Each client generates their RSA key pair by creating a 
+	KeyExchange instance before sending messages [When generated, how stored]
 - **AES Session Key:** [When generated, lifetime]
 
 ### Key Storage

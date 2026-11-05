@@ -188,6 +188,9 @@ public class Client
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
+		
+		//TODO encryption
+
         var json_msg = JsonSerializer.Serialize(message);
         var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
         var len = bytes_msg.Length;
@@ -208,7 +211,7 @@ public class Client
     /// <summary>
     /// Disconnect from the server.
     ///
-    /// TODO: Implement the following:
+    /// 
     /// 1. Cancel the cancellation token
     /// 2. Close the stream
     /// 3. Close the client
