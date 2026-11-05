@@ -1,4 +1,4 @@
-// [Your Name Here]
+// Matthew Cornell
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 2: Security & Encryption
@@ -6,6 +6,7 @@
 //
 
 using System.Security.Cryptography;
+using System.Text;
 
 namespace SecureMessenger.Security;
 
@@ -48,7 +49,10 @@ public class AesEncryption
     /// </summary>
     public static byte[] GenerateKey()
     {
-        throw new NotImplementedException("Implement GenerateKey() - see TODO in comments above");
+        using Aes aes = Aes.Create();
+        aes.KeySize = 256;
+        aes.GenerateKey();
+        return aes.Key;
     }
 
     /// <summary>
@@ -71,7 +75,16 @@ public class AesEncryption
     /// </summary>
     public byte[] Encrypt(string plaintext)
     {
-        throw new NotImplementedException("Implement Encrypt() - see TODO in comments above");
+        using Aes aes = Aes.Create();
+        aes.Key = _key;
+        aes.Mode = CipherMode.CBC;
+        aes.GenerateIV();
+        byte[] utf8 = Encoding.UTF8.GetBytes(plaintext);
+        int cipherLen = aes.GetCiphertextLengthCbc(utf8.Length, PaddingMode.None);
+        byte[] output = new byte[16 + cipherLen];
+        Buffer.BlockCopy(aes.IV, 0, output, 0, 16);
+        aes.EncryptCbc(utf8, aes.IV, new Span<byte>(output, 16, cipherLen), PaddingMode.None);
+        return output;
     }
 
     /// <summary>
@@ -95,6 +108,13 @@ public class AesEncryption
     /// </summary>
     public string Decrypt(byte[] ciphertext)
     {
-        throw new NotImplementedException("Implement Decrypt() - see TODO in comments above");
+        byte[] ivBuf = new byte[16];
+        Buffer.BlockCopy(ciphertext, 0, ivBuf, 0, 16);
+        using Aes aes = Aes.Create();
+        aes.Key = _key;
+        aes.Mode = CipherMode.CBC;
+        aes.IV = ivBuf;
+        byte[] utf8 = aes.DecryptCbc(new ReadOnlySpan<byte>(ciphertext, 16, ciphertext.Length - 16), ivBuf, PaddingMode.None);
+        return Encoding.UTF8.GetString(utf8);
     }
 }
