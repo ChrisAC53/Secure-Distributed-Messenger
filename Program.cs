@@ -191,6 +191,7 @@ class Program
             }
             else if (_client.IsConnected)
             {
+				//TODO presumabely add encryption info to message here?
                 Message msg = new();
                 msg.Content = input;
                 msg.Sender = _username;
