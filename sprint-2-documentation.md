@@ -51,10 +51,14 @@
 [Describe when and how keys are generated]
 
 - **RSA Key Pair:** Each client generates their RSA key pair by creating a 
-	KeyExchange instance before sending messages [When generated, how stored]
+	KeyExchange instance before sending messages and storing their KeyExchange
+	instance as state in their client instance (which stores their RSA key pair)
 - **AES Session Key:** [When generated, lifetime]
 
 ### Key Storage
+The RSA Key Pairs are stored in the KeyExchange instances in each client along with the 
+public key of whatever peer they're listening to. The server also stores all of the 
+connected client's public RSA keys.
 [Describe how keys are stored during runtime]
 
 ### Key Lifetime

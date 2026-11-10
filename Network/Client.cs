@@ -26,6 +26,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using SecureMessenger.Core;
+using SecureMessenger.Security;
 
 namespace SecureMessenger.Network;
 
@@ -44,6 +45,7 @@ public class Client
     private TcpClient? _client;
     private NetworkStream? _stream;
     private CancellationTokenSource? _cancellationTokenSource;
+	private KeyExchange? _keyExchange;
     private string _serverEndpoint = "";
 
     public event Action<string>? OnConnected;
@@ -55,7 +57,7 @@ public class Client
     /// <summary>
     /// Connect to a server at the specified address and port.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Create a new CancellationTokenSource
     /// 2. Create a new TcpClient
     /// 3. Connect asynchronously using await _client.ConnectAsync(host, port)
@@ -79,6 +81,9 @@ public class Client
             Console.WriteLine(e.Message);
             return false;
         }
+		//Create keyexchange instance (and RSA keypair)
+		_keyExchange = new KeyExchange(); //TODO broadcast public key?
+
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
 
@@ -91,7 +96,7 @@ public class Client
     /// Receive loop - runs on background thread.
     /// Uses length-prefix framing: 4 bytes for length, then JSON payload.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Create a 4-byte buffer for reading message length
     /// 2. Loop while not cancelled and client is connected:
     ///    a. Read 4 bytes for the message length
