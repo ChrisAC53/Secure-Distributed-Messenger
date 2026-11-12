@@ -22,10 +22,12 @@ namespace SecureMessenger.UI;
 /// - /quit or /exit      - Exit the application
 /// - /clear              - Clears the screen
 /// - Any other text      - Send as a message
+/// - etc... Refer to help message below
 /// </summary>
 public class ConsoleUI
 {
     private static readonly int _senderLength = 16;
+
     /// <summary>
     /// Display a message to the console.
     ///
@@ -109,6 +111,11 @@ public class ConsoleUI
         WriteColoredLine("  /exit                  - exit the program");
         WriteColoredLine("  /quit                  - exit the program");
         WriteColoredLine("  /help                  - show this help message");
+        WriteColoredLine("  /create <#room>         - creates a new room");
+        WriteColoredLine("  /join <#room>           - joins the specified room");
+        WriteColoredLine("  /leave <#room>          - leaves the specified room");
+        WriteColoredLine("  /rooms                 - lists all rooms");
+        WriteColoredLine("  /msg <#room/user>       - change messaging target to specified room or user");
     }
 
     /// <summary>
@@ -228,6 +235,60 @@ public class ConsoleUI
                         WriteColoredLine("Usage: /clear");
                     }
                     break;
+                case "/create":
+                    if (words.Length == 2 && words[1][0] == '#')
+                    {
+                        result.CommandType = CommandType.Create;
+                        result.Args = new string[] { words[1] };
+                    }
+                    else
+                    {
+                        WriteColoredLine("Usage: /create <#room>");
+                    }
+                    break;
+                case "/join":
+                    if (words.Length == 2 && words[1][0] == '#')
+                    {
+                        result.CommandType = CommandType.Join;
+                        result.Args = new string[] { words[1] };
+                    }
+                    else
+                    {
+                        WriteColoredLine("Usage: /join <#room>");
+                    }
+                    break;
+                case "/leave":
+                    if (words.Length == 2 && words[1][0] == '#')
+                    {
+                        result.CommandType = CommandType.Leave;
+                        result.Args = new string[] { words[1] };
+                    }
+                    else
+                    {
+                        WriteColoredLine("Usage: /leave <#room>");
+                    }
+                    break;
+                case "/rooms":
+                    if (words.Length == 1)
+                    {
+                        result.CommandType = CommandType.Rooms;
+                    }
+                    else
+                    {
+                        WriteColoredLine("Usage: /rooms");
+                    }
+                    break;
+                case "/msg":
+                    if (words.Length == 2)
+                    {
+                        result.CommandType = CommandType.Message;
+                        result.Args = new string[] { words[1] };
+                    }
+                    else
+                    {
+                        WriteColoredLine("Usage: /msg <#room/user>");
+                    }
+                    break;
             }
         }
         else
@@ -263,6 +324,11 @@ public enum CommandType
     Help,
     Quit,
     Clear,
+    Create,
+    Join,
+    Leave,
+    Rooms,
+    Message,
 }
 
 /// <summary>

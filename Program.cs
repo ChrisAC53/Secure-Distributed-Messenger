@@ -56,6 +56,10 @@ class Program
     private static Client _client = new();
     private static ConsoleUI _ui = new();
 
+    private static HashSet<string> _allRooms = [];
+    private static HashSet<string> _joinedRooms = [];
+    private static string? _currentTarget;
+
     // Sprint 3 additions:
     // private static PeerDiscovery? _peerDiscovery;
     // private static HeartbeatMonitor? _heartbeatMonitor;
@@ -173,34 +177,84 @@ class Program
                         break;
                     case CommandType.User:
                         _client.Username = command.Args![0];
-                        // _ui.ShowPrompt();
                         break;
                     case CommandType.Peers:
                         _ui.WriteColoredLine("/peers not implemented until Sprint 3.");
-                        // _ui.ShowPrompt();
                         break;
                     case CommandType.History:
                         _ui.WriteColoredLine("/history not implemented until Sprint 3.");
-                        // _ui.ShowPrompt();
                         break;
                     case CommandType.Quit:
                         running = false;
                         break;
                     case CommandType.Help:
                         _ui.ShowHelp();
-                        // _ui.ShowPrompt();
                         break;
                     case CommandType.Clear:
                         Console.Clear();
                         break;
+                    case CommandType.Create:
+                        _allRooms.Add(command.Args![0]);
+                        break;
+                    case CommandType.Join:
+                        if (!_allRooms.Contains(command.Args![0]))
+                        {
+                            _ui.WriteColoredLine("Cannot join non-existant room.");
+                            break;
+                        }
+                        _joinedRooms.Add(command.Args![0]);
+                        break;
+                    case CommandType.Leave:
+                        if (!_joinedRooms.Contains(command.Args![0]))
+                        {
+                            _ui.WriteColoredLine("Cannot leave a room that you're not already in.");
+                            break;
+                        }
+                        _joinedRooms.Add(command.Args![0]);
+                        break;
+                    case CommandType.Rooms:
+                        _ui.WriteColoredLine("All rooms:");
+                        foreach (string room in _allRooms)
+                        {
+                            Console.WriteLine("  - " + room);
+                        }
+                        _ui.WriteColoredLine("Joined rooms:");
+                        foreach (string room in _joinedRooms)
+                        {
+                            Console.WriteLine("  - " + room);
+                        }
+                        break;
+                    case CommandType.Message:
+                        string target = command.Args![0];
+                        if (target[0] == '#')
+                        {
+                            if (!_joinedRooms.Contains(target))
+                            {
+                                _ui.WriteColoredLine("Cannot message non-joined room.");
+                                break;
+                            }
+                            _currentTarget = target;
+                        }
+                        else
+                        {
+                            _currentTarget = target;
+                        }
+                        break;
+                    case CommandType.Unknown:
+                        _ui.WriteColoredLine("Malformed command: /help to show help.");
+                        break;
                 }
+            }
+            else if (_currentTarget == null)
+            {
+                _ui.WriteColoredLine("Cannot send message because no target for message.");
             }
             else if (_client.IsConnected)
             {
-                //TODO presumabely add encryption info to message here?
                 Message msg = new();
                 msg.Content = input;
                 msg.Sender = _client.Username;
+                msg.TargetPeerId = _currentTarget;
                 _client.Send(msg);
             }
             else
