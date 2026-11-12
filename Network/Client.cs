@@ -46,6 +46,8 @@ public class Client
     private NetworkStream? _stream;
     private CancellationTokenSource? _cancellationTokenSource;
 	private KeyExchange? _keyExchange;
+    public string Username {get; set; } = "User";
+
     private string _serverEndpoint = "";
 
     public event Action<string>? OnConnected;
@@ -53,6 +55,17 @@ public class Client
     public event Action<Message>? OnMessageReceived;
 
     public bool IsConnected => _client?.Connected ?? false;
+
+	// public Client() //TODO Delete?
+	// {
+	// 	OnMessageReceived += message =>
+	// 	{
+	// 		if (message.Type == MessageType.KeyExchange)
+	// 		{
+				
+	// 		}
+	// 	};
+	// }
 
     /// <summary>
     /// Connect to a server at the specified address and port.
@@ -82,10 +95,16 @@ public class Client
             return false;
         }
 		//Create keyexchange instance (and RSA keypair)
-		_keyExchange = new KeyExchange(); //TODO broadcast public key?
+		_keyExchange = new KeyExchange();
 
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
+
+		// Message msg = new(); //TODO DELETE
+		// msg.PublicKey = this._keyExchange.GetPublicKey();
+		// msg.Sender = this.Username;
+		// msg.Type = MessageType.KeyExchange;
+		// this.Send(msg);
 
         OnConnected?.Invoke(_serverEndpoint);
         _ = Task.Run(() => ReceiveAsync());

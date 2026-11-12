@@ -55,7 +55,7 @@ public class Server
     /// <summary>
     /// Start listening for incoming connections on the specified port.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Store the port number in the Port property
     /// 2. Create a new CancellationTokenSource
     /// 3. Create a TcpListener on IPAddress.Any and the specified port
@@ -78,7 +78,7 @@ public class Server
     /// <summary>
     /// Main loop that accepts incoming connections.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Loop while cancellation is not requested
     /// 2. Use await _listener.AcceptTcpClientAsync(_cancellationTokenSource.Token)
     /// 3. Get the endpoint string from client.Client.RemoteEndPoint
@@ -101,6 +101,7 @@ public class Server
                     _clients.Add(client);
                 }
                 OnClientConnected?.Invoke(endpoint);
+				//TODO store client public key?
                 _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
             }
             catch (OperationCanceledException)
@@ -213,7 +214,7 @@ public class Server
     /// <summary>
     /// Send a message to all connected clients (broadcast).
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Serialize the message to JSON using JsonSerializer.Serialize
     /// 2. Convert to bytes using Encoding.UTF8.GetBytes
     /// 3. Create a 4-byte length prefix using BitConverter.GetBytes

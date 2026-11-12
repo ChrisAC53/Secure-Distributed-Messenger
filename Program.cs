@@ -55,7 +55,6 @@ class Program
     private static Server _server = new();
     private static Client _client = new();
     private static ConsoleUI _ui = new();
-    private static string _username = "User";
 
     // Sprint 3 additions:
     // private static PeerDiscovery? _peerDiscovery;
@@ -169,7 +168,7 @@ class Program
                         }
                         break;
                     case CommandType.User:
-                        _username = command.Args![0];
+                        _client.Username = command.Args![0];
                         // _ui.ShowPrompt();
                         break;
                     case CommandType.Peers:
@@ -194,7 +193,7 @@ class Program
                 //TODO presumabely add encryption info to message here?
                 Message msg = new();
                 msg.Content = input;
-                msg.Sender = _username;
+                msg.Sender = _client.Username;
                 _client.Send(msg);
             }
             else
