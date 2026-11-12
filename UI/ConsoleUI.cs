@@ -1,4 +1,4 @@
-// Chris Carmichael & Matthew Cornell
+// Chris Carmichael & Matthew Cornell & Logan Penza
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 1: Threading & Basic Networking
@@ -16,6 +16,7 @@ namespace SecureMessenger.UI;
 /// Supported Commands:
 /// - /connect host port  - Connect to another messenger
 /// - /listen port        - Start listening for connections
+/// - /user username      - Sets session username
 /// - /peers              - Show connection status
 /// - /history            - View message history (Sprint 3)
 /// - /quit or /exit      - Exit the application
@@ -41,17 +42,17 @@ public class ConsoleUI
                 break;
             case 1:
                 // [Sender          @ HH:mm:ss]: Hello!
-                Console.Write(": ");
+                WriteColored(": ");
                 Console.WriteLine(lines[0]);
                 break;
             default:
                 // [Sender          @ HH:mm:ss]:
                 // > this is my
                 // > multiline message
-                Console.WriteLine(":");
+                WriteColoredLine(":");
                 foreach (string line in lines)
                 {
-                    Console.Write("> ");
+                    WriteColored("> ");
                     Console.WriteLine(line);
                 }
                 break;
@@ -77,7 +78,7 @@ public class ConsoleUI
     {
         if (message.Type != MessageType.Text) return;
         string sender = message.Sender.PadRight(_senderLength).Substring(0, _senderLength);
-        Console.Write($"\r[{sender} @ {message.Timestamp:HH:mm:ss}]");
+        WriteColored($"\r[{sender} @ {message.Timestamp:HH:mm:ss}]");
         formatContent(message.Content);
     }
 
@@ -88,7 +89,7 @@ public class ConsoleUI
     /// </summary>
     public void DisplaySystem(string message)
     {
-        Console.Write($"\r{{System Message   @ {DateTime.Now:HH:mm:ss}}}");
+        WriteColored($"\r{{System Message   @ {DateTime.Now:HH:mm:ss}}}");
         formatContent(message);
     }
 
@@ -97,15 +98,15 @@ public class ConsoleUI
     /// </summary>
     public void ShowHelp()
     {
-        Console.WriteLine("Available commands:");
-        Console.WriteLine("  /connect <host> <port> - connect to a server at the given host and port");
-        Console.WriteLine("  /listen <port>         - start a server listening on the given port");
-        Console.WriteLine("  /user <name>           - sets the username for the session");
-        Console.WriteLine("  /peers                 - list connected peers");
-        Console.WriteLine("  /history               - show message history");
-        Console.WriteLine("  /exit                  - exit the program");
-        Console.WriteLine("  /quit                  - exit the program");
-        Console.WriteLine("  /help                  - show this help message");
+        WriteColoredLine("Available commands:");
+        WriteColoredLine("  /connect <host> <port> - connect to a server at the given host and port");
+        WriteColoredLine("  /listen <port>         - start a server listening on the given port");
+        WriteColoredLine("  /user <name>           - sets the username for the session");
+        WriteColoredLine("  /peers                 - list connected peers");
+        WriteColoredLine("  /history               - show message history");
+        WriteColoredLine("  /exit                  - exit the program");
+        WriteColoredLine("  /quit                  - exit the program");
+        WriteColoredLine("  /help                  - show this help message");
     }
 
     /// <summary>
@@ -149,7 +150,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /connect <host> <port>");
+                        WriteColoredLine("Usage: /connect <host> <port>");
                     }
                     break;
                 case "/listen":
@@ -160,7 +161,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /listen <port>");
+                        WriteColoredLine("Usage: /listen <port>");
                     }
                     break;
                 case "/user":
@@ -171,7 +172,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /user <port>");
+                        WriteColoredLine("Usage: /user <username>");
                     }
                     break;
                 case "/peers":
@@ -181,7 +182,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /peers");
+                        WriteColoredLine("Usage: /peers");
                     }
                     break;
                 case "/history":
@@ -191,7 +192,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /history");
+                        WriteColoredLine("Usage: /history");
                     }
                     break;
                 case "/quit":
@@ -202,7 +203,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /quit");
+                        WriteColoredLine("Usage: /quit");
                     }
                     break;
                 case "/help":
@@ -212,7 +213,7 @@ public class ConsoleUI
                     }
                     else
                     {
-                        Console.WriteLine("Usage: /help");
+                        WriteColoredLine("Usage: /help");
                     }
                     break;
             }
@@ -223,6 +224,16 @@ public class ConsoleUI
             result.Message = input;
         }
         return result;
+    }
+
+    public void WriteColoredLine(string input)
+    {
+        Console.WriteLine("\x1b[38;5;177m" + input + "\x1b[0m");
+    }
+
+    public void WriteColored(string input)
+    {
+        Console.Write("\x1b[38;5;177m" + input + "\x1b[0m");
     }
 }
 

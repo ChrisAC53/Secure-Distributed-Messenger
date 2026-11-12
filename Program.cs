@@ -63,8 +63,8 @@ class Program
 
     static async Task Main(string[] args)
     {
-        Console.WriteLine("Secure Distributed Messenger");
-        Console.WriteLine("============================");
+        _ui.WriteColoredLine("Secure Distributed Messenger");
+        _ui.WriteColoredLine("============================");
 
         // 1. Create Server for incoming connections
         // 2. Create Client for outgoing connection
@@ -133,7 +133,7 @@ class Program
                     case CommandType.Connect:
                         if (_client.IsConnected)
                         {
-                            Console.WriteLine("Client is already connected.");
+                            _ui.WriteColoredLine("Client is already connected.");
                         }
                         else
                         {
@@ -145,14 +145,14 @@ class Program
                             }
                             else
                             {
-                                Console.WriteLine("Invalid port number.");
+                                _ui.WriteColoredLine("Invalid port number.");
                             }
                         }
                         break;
                     case CommandType.Listen:
                         if (_server.IsListening)
                         {
-                            Console.WriteLine("Server is already listening.");
+                            _ui.WriteColoredLine("Server is already listening.");
                         }
                         else
                         {
@@ -164,7 +164,7 @@ class Program
                             }
                             else
                             {
-                                Console.WriteLine("Invalid port number.");
+                                _ui.WriteColoredLine("Invalid port number.");
                             }
                         }
                         break;
@@ -173,11 +173,11 @@ class Program
                         // _ui.ShowPrompt();
                         break;
                     case CommandType.Peers:
-                        Console.WriteLine("/peers not implemented until Sprint 3.");
+                        _ui.WriteColoredLine("/peers not implemented until Sprint 3.");
                         // _ui.ShowPrompt();
                         break;
                     case CommandType.History:
-                        Console.WriteLine("/history not implemented until Sprint 3.");
+                        _ui.WriteColoredLine("/history not implemented until Sprint 3.");
                         // _ui.ShowPrompt();
                         break;
                     case CommandType.Quit:
@@ -191,7 +191,7 @@ class Program
             }
             else if (_client.IsConnected)
             {
-				//TODO presumabely add encryption info to message here?
+                //TODO presumabely add encryption info to message here?
                 Message msg = new();
                 msg.Content = input;
                 msg.Sender = _username;
@@ -199,7 +199,7 @@ class Program
             }
             else
             {
-                Console.WriteLine("Cannot send message because client is disconnected.");
+                _ui.WriteColoredLine("Cannot send message because client is disconnected.");
             }
             _ui.ShowPrompt();
         }
