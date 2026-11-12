@@ -20,6 +20,7 @@ namespace SecureMessenger.UI;
 /// - /peers              - Show connection status
 /// - /history            - View message history (Sprint 3)
 /// - /quit or /exit      - Exit the application
+/// - /clear              - Clears the screen
 /// - Any other text      - Send as a message
 /// </summary>
 public class ConsoleUI
@@ -104,6 +105,7 @@ public class ConsoleUI
         WriteColoredLine("  /user <name>           - sets the username for the session");
         WriteColoredLine("  /peers                 - list connected peers");
         WriteColoredLine("  /history               - show message history");
+        WriteColoredLine("  /clear                 - clears the screen");
         WriteColoredLine("  /exit                  - exit the program");
         WriteColoredLine("  /quit                  - exit the program");
         WriteColoredLine("  /help                  - show this help message");
@@ -216,6 +218,16 @@ public class ConsoleUI
                         WriteColoredLine("Usage: /help");
                     }
                     break;
+                case "/clear":
+                    if (words.Length == 1)
+                    {
+                        result.CommandType = CommandType.Clear;
+                    }
+                    else
+                    {
+                        WriteColoredLine("Usage: /clear");
+                    }
+                    break;
             }
         }
         else
@@ -249,7 +261,8 @@ public enum CommandType
     Peers,
     History,
     Help,
-    Quit
+    Quit,
+    Clear,
 }
 
 /// <summary>

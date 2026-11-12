@@ -121,7 +121,11 @@ class Program
             //    - Not a command: Send as a message
 
             var input = Console.ReadLine();
-            if (string.IsNullOrEmpty(input)) continue;
+            if (string.IsNullOrEmpty(input))
+            {
+                _ui.ShowPrompt();
+                continue;
+            }
 
             CommandResult command = _ui.ParseCommand(input);
 
@@ -185,6 +189,9 @@ class Program
                     case CommandType.Help:
                         _ui.ShowHelp();
                         // _ui.ShowPrompt();
+                        break;
+                    case CommandType.Clear:
+                        Console.Clear();
                         break;
                 }
             }
