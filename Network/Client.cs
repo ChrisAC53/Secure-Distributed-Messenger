@@ -62,7 +62,7 @@ public class Client
 	// 	{
 	// 		if (message.Type == MessageType.KeyExchange)
 	// 		{
-				
+
 	// 		}
 	// 	};
 	// }
@@ -176,7 +176,8 @@ public class Client
                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed received message: " + msgStr);
-                OnMessageReceived?.Invoke(jsonMsg);
+                if (_keyExchange.Signer.VerifyMessage(jsonMsg))
+                    OnMessageReceived?.Invoke(jsonMsg);
             }
         }
         catch (OperationCanceledException) { }
@@ -212,8 +213,10 @@ public class Client
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
-		
+
 		//TODO encryption
+
+		this._keyExchange.Signer.SignMessage(message);
 
         var json_msg = JsonSerializer.Serialize(message);
         var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
@@ -235,7 +238,7 @@ public class Client
     /// <summary>
     /// Disconnect from the server.
     ///
-    /// 
+    ///
     /// 1. Cancel the cancellation token
     /// 2. Close the stream
     /// 3. Close the client

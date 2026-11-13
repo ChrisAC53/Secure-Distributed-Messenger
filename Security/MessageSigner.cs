@@ -38,7 +38,6 @@ public class MessageSigner
     /// <summary>
     /// Sign data with our private key.
     ///
-    /// TODO: Implement the following:
     /// 1. Use _rsa.SignData() with:
     ///    - The data bytes to sign
     ///    - HashAlgorithmName.SHA256
@@ -47,13 +46,12 @@ public class MessageSigner
     /// </summary>
     public byte[] SignData(byte[] data)
     {
-        throw new NotImplementedException("Implement SignData() - see TODO in comments above");
+        return this._rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
     }
 
     /// <summary>
     /// Verify a message signature with the sender's public key.
     ///
-    /// TODO: Implement the following:
     /// 1. Create a new RSA instance for the sender's public key
     /// 2. Import the sender's public key
     /// 3. Use VerifyData() with:
@@ -72,6 +70,44 @@ public class MessageSigner
     /// </summary>
     public bool VerifyData(byte[] data, byte[] signature, byte[] publicKey)
     {
-        throw new NotImplementedException("Implement VerifyData() - see TODO in comments above");
+        using RSA rsa = RSA.Create();
+        try
+        {
+            rsa.ImportRSAPublicKey(publicKey, out _);
+            bool valid = rsa.VerifyData(data, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            if (!valid)
+            {
+                Console.WriteLine("WARNING: Invalid signature detected - message may be tampered!");
+            }
+            return valid;
+        } catch (CryptographicException)
+        {
+            Console.WriteLine("ERROR: Failed to verify signature - rejecting message");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Sign a message with our private key.
+    ///
+    /// This signs the encrypted content in the message and stores it in the
+    /// Signature field, then stores the public key in the PublicKey field.
+    /// </summary>
+    public void SignMessage(Message message)
+    {
+        message.Signature = this.SignData(message.EncryptedContent);
+        message.PublicKey = this._rsa.ExportRSAPublicKey();
+    }
+
+    /// <summary>
+    /// Verify a message using its provided public key.
+    ///
+    /// This verifies that the encrypted content matches the signature from the
+    /// message's provided public key. If it doesn't match, this function logs
+    /// an error and returns false.
+    /// </summary>
+    public bool VerifyMessage(Message message)
+    {
+        return this.VerifyData(message.EncryptedContent, message.Signature, message.PublicKey);
     }
 }
