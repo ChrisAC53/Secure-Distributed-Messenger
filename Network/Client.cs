@@ -47,6 +47,7 @@ public class Client
     private CancellationTokenSource? _cancellationTokenSource;
 	private KeyExchange? _keyExchange;
     public string Username {get; set; } = "User";
+	private Dictionary<String, byte[]> _sessionKeys = new();
 
     private string _serverEndpoint = "";
 
@@ -56,16 +57,7 @@ public class Client
 
     public bool IsConnected => _client?.Connected ?? false;
 
-	// public Client() //TODO Delete?
-	// {
-	// 	OnMessageReceived += message =>
-	// 	{
-	// 		if (message.Type == MessageType.KeyExchange)
-	// 		{
-
-	// 		}
-	// 	};
-	// }
+	
 
     /// <summary>
     /// Connect to a server at the specified address and port.
@@ -99,12 +91,6 @@ public class Client
 
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
-
-		// Message msg = new(); //TODO DELETE
-		// msg.PublicKey = this._keyExchange.GetPublicKey();
-		// msg.Sender = this.Username;
-		// msg.Type = MessageType.KeyExchange;
-		// this.Send(msg);
 
         OnConnected?.Invoke(_serverEndpoint);
         _ = Task.Run(() => ReceiveAsync());
@@ -213,10 +199,23 @@ public class Client
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
-
+		
+		byte[]? sessionKey;
+		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
+		{
+			//TODO
+		} else
+		{
+			//TODO
+		}
+		// Message msg = new(); //TODO DELETE
+		// msg.PublicKey = this._keyExchange.GetPublicKey();
+		// msg.Sender = this.Username;
+		// msg.Type = MessageType.KeyExchange;
+		// this.Send(msg);
 		//TODO encryption
 
-		this._keyExchange.Signer.SignMessage(message);
+		this._keyExchange!.Signer.SignMessage(message);
 
         var json_msg = JsonSerializer.Serialize(message);
         var bytes_msg = Encoding.UTF8.GetBytes(json_msg);

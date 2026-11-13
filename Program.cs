@@ -203,6 +203,7 @@ class Program
                             break;
                         }
                         _joinedRooms.Add(command.Args![0]);
+						//TODO actually join rooms
                         break;
                     case CommandType.Leave:
                         if (!_joinedRooms.Contains(command.Args![0]))
@@ -233,12 +234,8 @@ class Program
                                 _ui.WriteColoredLine("Cannot message non-joined room.");
                                 break;
                             }
-                            _currentTarget = target;
                         }
-                        else
-                        {
-                            _currentTarget = target;
-                        }
+                        _currentTarget = target;
                         break;
                     case CommandType.Unknown:
                         _ui.WriteColoredLine("Malformed command: /help to show help.");
