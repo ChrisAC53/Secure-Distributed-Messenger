@@ -57,14 +57,10 @@ public class Client
 
     public bool IsConnected => _client?.Connected ?? false;
 
-<<<<<<< Updated upstream
-	
-=======
 	public Client()
 	{
 	    OnMessageReceived += handleKeyExchange;
 	}
->>>>>>> Stashed changes
 
     /// <summary>
     /// Connect to a server at the specified address and port.
@@ -186,6 +182,62 @@ public class Client
     }
 
     /// <summary>
+    /// Send a message to the server.
+    ///
+    /// TODO: Implement the following:
+    /// 1. Check if connected - if not, log error and return
+    /// 2. Serialize the message to JSON using JsonSerializer.Serialize
+    /// 3. Convert to bytes using Encoding.UTF8.GetBytes
+    /// 4. Create a 4-byte length prefix using BitConverter.GetBytes
+    /// 5. Write the length prefix to the stream
+    /// 6. Write the payload to the stream
+    /// 7. Handle exceptions
+    ///
+    /// Sprint 2: Add encryption before serialization
+    /// Sprint 3: Will send to Peer instead of raw stream
+    /// </summary>
+    public void Send(Message message)
+    {
+        if (_stream is null)
+            throw new InvalidOperationException("Cannot have null input stream before sending message");
+        if (!IsConnected)
+            throw new InvalidOperationException("Client can not send message while disconnected");
+		
+		byte[]? sessionKey;
+		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
+		{
+			//TODO
+		} else
+		{
+			//TODO
+		}
+		// Message msg = new(); //TODO DELETE
+		// msg.PublicKey = this._keyExchange.GetPublicKey();
+		// msg.Sender = this.Username;
+		// msg.Type = MessageType.KeyExchange;
+		// this.Send(msg);
+		//TODO encryption
+
+		this._keyExchange!.Signer.SignMessage(message);
+
+        var json_msg = JsonSerializer.Serialize(message);
+        var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
+        var len = bytes_msg.Length;
+        var bytes_len = BitConverter.GetBytes(len);
+
+        try
+        {
+            _stream.Write(bytes_len, 0, 4);
+            _stream.Write(bytes_msg, 0, len);
+        }
+        catch (IOException)
+        {
+            OnDisconnected?.Invoke(_serverEndpoint);
+            this.Disconnect();
+        }
+    }
+
+    /// <summary>
     /// Create a room, or join it if it doesn't exist.
     ///
     /// This method creates an entry with a new session key in the session keys
@@ -268,62 +320,6 @@ public class Client
     private bool decryptMessage(Message message)
     {
         return true;
-    }
-
-    /// <summary>
-    /// Send a message to the server.
-    ///
-    /// TODO: Implement the following:
-    /// 1. Check if connected - if not, log error and return
-    /// 2. Serialize the message to JSON using JsonSerializer.Serialize
-    /// 3. Convert to bytes using Encoding.UTF8.GetBytes
-    /// 4. Create a 4-byte length prefix using BitConverter.GetBytes
-    /// 5. Write the length prefix to the stream
-    /// 6. Write the payload to the stream
-    /// 7. Handle exceptions
-    ///
-    /// Sprint 2: Add encryption before serialization
-    /// Sprint 3: Will send to Peer instead of raw stream
-    /// </summary>
-    public void Send(Message message)
-    {
-        if (_stream is null)
-            throw new InvalidOperationException("Cannot have null input stream before sending message");
-        if (!IsConnected)
-            throw new InvalidOperationException("Client can not send message while disconnected");
-		
-		byte[]? sessionKey;
-		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
-		{
-			//TODO
-		} else
-		{
-			//TODO
-		}
-		// Message msg = new(); //TODO DELETE
-		// msg.PublicKey = this._keyExchange.GetPublicKey();
-		// msg.Sender = this.Username;
-		// msg.Type = MessageType.KeyExchange;
-		// this.Send(msg);
-		//TODO encryption
-
-		this._keyExchange!.Signer.SignMessage(message);
-
-        var json_msg = JsonSerializer.Serialize(message);
-        var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
-        var len = bytes_msg.Length;
-        var bytes_len = BitConverter.GetBytes(len);
-
-        try
-        {
-            _stream.Write(bytes_len, 0, 4);
-            _stream.Write(bytes_msg, 0, len);
-        }
-        catch (IOException)
-        {
-            OnDisconnected?.Invoke(_serverEndpoint);
-            this.Disconnect();
-        }
     }
 
     /// <summary>
