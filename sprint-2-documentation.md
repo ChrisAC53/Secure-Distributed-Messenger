@@ -91,7 +91,16 @@ connected client's public RSA keys.
 ## Threat Model
 
 ### Assets Protected
-- [What are you protecting? e.g., message content, user identity]
+- The main asset we are protecting is the message content by encrypting
+- messages using end-to-end encryption. When a user attempts to send a
+- message, they must already have a keyExchange setup with either the
+- other user or room. If not, the asymmetric RSA key exchange process
+- is initiated and the corresponding session key is stored in the client by
+- corresponding room/id. When a message is sent, it is encrypted using AES
+- with the current target's session key. Therefore when a message is broadcast
+- only users that have a matching session key (either because they are in
+- target room or are target user) can decrypt the message.
+== [What are you protecting? e.g., message content, user identity]
 
 ### Threats Addressed
 | Threat | Mitigation |
