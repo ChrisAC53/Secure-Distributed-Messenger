@@ -13,7 +13,8 @@
 ---
 
 ## Build & Run Instructions
-
+dotnet restore
+dotnet build
 [Update from Sprint 1 if needed, or reference Sprint 1 documentation]
 
 ---
@@ -64,8 +65,8 @@ connected client's public RSA keys.
 ### Key Lifetime
 | Key Type | Generated When | Expires When |
 |----------|----------------|--------------|
-| RSA Key Pair | | |
-| AES Session Key | | |
+| RSA Key Pair | User connects to server | User disconnects from server |
+| AES Session Key | User attempts to message a specific user or room | TODO |
 
 ---
 
@@ -112,6 +113,7 @@ connected client's public RSA keys.
 | | |
 
 ### Known Limitations
+
 [What threats are NOT addressed by your implementation?]
 
 ---
@@ -145,7 +147,7 @@ connected client's public RSA keys.
 
 | Issue | Description | Workaround |
 |-------|-------------|------------|
-| | | |
+| AES Session Key Expiration | If two users are messaging/have a session key, if one of those users leaves we don't have a way to handle/dispose of stale session keys.| Our servers uptime is never long enough to necessitate having to clean up old session keys. If our server was running for days and there were hundreds of connections and stale session keys, it would begin to become a problem |
 
 ---
 

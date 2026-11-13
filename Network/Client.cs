@@ -277,8 +277,11 @@ public class Client
     /// </summary>
     public bool SetTarget(string target)
     {
-		//TODO
-        return false;
+		//if target is a room but the user hasn't joined it yet, return false
+		if(target[0] == '#' && !this._sessionKeys.ContainsKey(target)) //Target is room
+			return false;
+		beginKeyExchange(target);
+		return true;
     }
 
     /// <summary>
