@@ -57,7 +57,14 @@ public class Client
 
     public bool IsConnected => _client?.Connected ?? false;
 
+<<<<<<< Updated upstream
 	
+=======
+	public Client()
+	{
+	    OnMessageReceived += handleKeyExchange;
+	}
+>>>>>>> Stashed changes
 
     /// <summary>
     /// Connect to a server at the specified address and port.
@@ -162,7 +169,7 @@ public class Client
                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed received message: " + msgStr);
-                if (_keyExchange.Signer.VerifyMessage(jsonMsg))
+                if (_keyExchange.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
                     OnMessageReceived?.Invoke(jsonMsg);
             }
         }
@@ -176,6 +183,91 @@ public class Client
             OnDisconnected?.Invoke(_serverEndpoint);
             this.Disconnect();
         }
+    }
+
+    /// <summary>
+    /// Create a room, or join it if it doesn't exist.
+    ///
+    /// This method creates an entry with a new session key in the session keys
+    /// dictionary, then attempts to join the room (which, if done successfully,
+    /// will overwrite the session key for the room).
+    /// </summary>
+    public void CreateRoom(string name)
+    {
+        // TODO: create the entry
+        JoinRoom(name);
+    }
+
+    /// <summary>
+    /// Join an existing room.
+    ///
+    /// This method begins the key exchange with a room, which upon successful
+    /// completion, creates (or overwrites) the entry for a room in the session
+    /// keys dictionary.
+    /// </summary>
+    public void JoinRoom(string name)
+    {
+        beginKeyExchange("#" + name);
+    }
+
+    /// <summary>
+    /// Leave a room.
+    ///
+    /// This is as simple as removing the entry for the room from the session
+    /// keys dictionary. If the entry was not present, this returns false.
+    /// </summary>
+    public bool LeaveRoom(string name)
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// Set the target for messages.
+    ///
+    /// If the target is a room (with a leading "#"), this checks if the room has
+    /// already been joined and returns false if it hasn't. Otherwise, (if the target
+    /// is a user), this begins a key exchange with the user as a target.
+    /// </summary>
+    public bool SetTarget(string target)
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// Begin a key exchange with a target.
+    ///
+    /// This sends a KeyExchange message with a designated target (and of course,
+    /// the public key). The rest of the key exchange happens in HandleKeyExchange.
+    /// </summary>
+    private void beginKeyExchange(string target)
+    {
+
+    }
+
+    /// <summary>
+    /// Handle incoming messages for the key exchange.
+    ///
+    /// If this receives a KeyExchange message, it generates a new session key
+    /// for a user, or retrieves the session key for a room if a room was requested.
+    /// If this receives a SessionKey message, it adds it to the session keys
+    /// dictionary. All other message types are ignored.
+    /// </summary>
+    private void handleKeyExchange(Message message)
+    {
+
+    }
+
+    /// <summary>
+    /// Check if a message is for us and if so, decrypt the message.
+    ///
+    /// A message is "for us" if the target is either our username or a room
+    /// that we're in. Furthermore, if it has encrypted content, then we must
+    /// have completed the key exchange, and then we can decrypt the encrypted
+    /// message here.
+    /// </summary>
+    private bool decryptMessage(Message message)
+    {
+        return true;
     }
 
     /// <summary>
