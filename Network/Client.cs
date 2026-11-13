@@ -257,14 +257,15 @@ public class Client
     /// <summary>
     /// Leave a room.
     ///
-    /// This is as simple as removing the entry for the room from the session
+    /// Removing the given name entry for the room from the session
     /// keys dictionary. If the entry was not present, this returns false.
     /// </summary>
     public bool LeaveRoom(string name)
     {
 		if(name[0] != '#') //If not already prepended with '#', prepend it
 			name = '#' + name;
-		//TODO
+		if(this._sessionKeys.ContainsKey(name))
+			return this._sessionKeys.Remove(name);
         return false;
     }
 
@@ -310,6 +311,9 @@ public class Client
     /// </summary>
     private void handleKeyExchange(Message message)
     {
+		if(message.Type != MessageType.SessionKey) //Non-session-key message
+			return;
+			
 		byte[]? sessionKey;
 		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
 		{

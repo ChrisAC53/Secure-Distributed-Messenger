@@ -8,14 +8,13 @@
 - Matthew Cornell - [Role/Responsibilities]
 - Logan Penza - [Role/Responsibilities]
 
-**Date:** [Submission Date]
+**Date:** 11/13/26
 
 ---
 
 ## Build & Run Instructions
 dotnet restore
 dotnet build
-[Update from Sprint 1 if needed, or reference Sprint 1 documentation]
 
 ---
 
@@ -36,7 +35,7 @@ dotnet build
 
 - **Algorithm:** [e.g., AES-256-CBC]
 - **Key Size:** [e.g., 256 bits]
-- **IV Generation:** [How IVs are generated]
+- **IV Generation:** Generated using AES' built in generate IV method[How IVs are generated]
 
 #### Message Signing
 [Describe how messages are signed and verified]
