@@ -165,7 +165,7 @@ public class Client
                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed received message: " + msgStr);
-                if (_keyExchange.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
+                if (_keyExchange!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
                     OnMessageReceived?.Invoke(jsonMsg);
             }
         }
@@ -234,6 +234,8 @@ public class Client
     /// </summary>
     public void CreateRoom(string name)
     {
+		if(name[0] != '#') //If not already prepended with '#', prepend it
+			name = '#' + name;
 		this._sessionKeys.Add(name, this._keyExchange!.CreateEncryptedSessionKey());
         JoinRoom(name);
     }
@@ -247,7 +249,9 @@ public class Client
     /// </summary>
     public void JoinRoom(string name)
     {
-        beginKeyExchange("#" + name);
+		if(name[0] != '#') //If not already prepended with '#', prepend it
+			name = '#' + name;
+        beginKeyExchange(name);
     }
 
     /// <summary>
@@ -258,6 +262,8 @@ public class Client
     /// </summary>
     public bool LeaveRoom(string name)
     {
+		if(name[0] != '#') //If not already prepended with '#', prepend it
+			name = '#' + name;
 		//TODO
         return false;
     }
@@ -322,6 +328,14 @@ public class Client
     /// </summary>
     private bool decryptMessage(Message message)
     {
+		//if message's target is a room and we're in that room
+		if(message.TargetPeerId![0] == '#' && this._sessionKeys.ContainsKey(message.TargetPeerId))
+		{
+			//TODO
+		} else if (message.TargetPeerId.Equals(this.Username))
+		{
+			//TODO
+		}
 		//TODO
         return true;
     }
