@@ -203,19 +203,7 @@ public class Client
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
 		
-		byte[]? sessionKey;
-		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
-		{
-			//TODO
-		} else
-		{
-			//TODO
-		}
-		// Message msg = new(); //TODO DELETE
-		// msg.PublicKey = this._keyExchange.GetPublicKey();
-		// msg.Sender = this.Username;
-		// msg.Type = MessageType.KeyExchange;
-		// this.Send(msg);
+		
 		//TODO encryption
 
 		this._keyExchange!.Signer.SignMessage(message);
@@ -246,7 +234,7 @@ public class Client
     /// </summary>
     public void CreateRoom(string name)
     {
-        // TODO: create the entry
+		this._sessionKeys.Add(name, this._keyExchange!.CreateEncryptedSessionKey());
         JoinRoom(name);
     }
 
@@ -270,6 +258,7 @@ public class Client
     /// </summary>
     public bool LeaveRoom(string name)
     {
+		//TODO
         return false;
     }
 
@@ -282,6 +271,7 @@ public class Client
     /// </summary>
     public bool SetTarget(string target)
     {
+		//TODO
         return false;
     }
 
@@ -293,7 +283,12 @@ public class Client
     /// </summary>
     private void beginKeyExchange(string target)
     {
-
+		Message msg = new();
+		msg.PublicKey = this._keyExchange!.GetPublicKey();
+		msg.Sender = this.Username;
+		msg.TargetPeerId = target;
+		msg.Type = MessageType.KeyExchange;
+		handleKeyExchange(msg);
     }
 
     /// <summary>
@@ -306,7 +301,15 @@ public class Client
     /// </summary>
     private void handleKeyExchange(Message message)
     {
-
+		byte[]? sessionKey;
+		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
+		{
+			//TODO
+		} else
+		{
+			//TODO
+		}
+		
     }
 
     /// <summary>
@@ -319,6 +322,7 @@ public class Client
     /// </summary>
     private bool decryptMessage(Message message)
     {
+		//TODO
         return true;
     }
 
