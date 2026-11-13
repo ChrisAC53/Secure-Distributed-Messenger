@@ -45,7 +45,7 @@ public class KeyExchange
     public ConnectionState State { get; private set; } = ConnectionState.Disconnected;
     public byte[]? SessionKey => _sessionKey;
 
-    public MessageSigner Signer => new(this._rsa);
+    public MessageSigner Signer => this._rsa!.Signer;
 
     /// <summary>
     /// Initialize the key exchange by creating our RSA key pair.

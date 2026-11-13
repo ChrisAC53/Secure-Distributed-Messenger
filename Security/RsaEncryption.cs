@@ -29,6 +29,8 @@ public class RsaEncryption
 {
     private readonly RSA _rsa;
 
+    public MessageSigner Signer => new(this._rsa);
+
     /// <summary>
     /// Create a new RSA key pair.
     ///

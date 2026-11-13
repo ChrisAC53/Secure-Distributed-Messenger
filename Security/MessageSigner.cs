@@ -6,6 +6,7 @@
 //
 
 using System.Security.Cryptography;
+using SecureMessenger.Core;
 
 namespace SecureMessenger.Security;
 
