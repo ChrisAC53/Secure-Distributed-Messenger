@@ -211,8 +211,6 @@ public class Client
             message.Sender = this.Username;
         message.TargetPeerId ??= this._target;
 
-        Console.WriteLine($"Sending message of type {message.Type} from {message.Sender} to {message.TargetPeerId}");
-
         if (message.Type == MessageType.Text && message.TargetPeerId[0] == '#')
         {
             HashSet<string> peers = new();
