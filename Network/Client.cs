@@ -219,7 +219,7 @@ public class Client
                 message.EncryptedContent = new AesEncryption(sessionKey!).Encrypt(message.Content);
             // what happens if we don't have an exchanged key? it's probably fine
             // remove the unencrypted content here
-            message.Content = null;
+            message.Content = string.Empty;
         }
 
 		this._keyExchange!.Signer.SignMessage(message);
