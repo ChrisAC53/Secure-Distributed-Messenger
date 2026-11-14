@@ -56,9 +56,6 @@ class Program
     private static Client _client = new();
     private static ConsoleUI _ui = new();
 
-    private static HashSet<string> _allRooms = [];
-    private static HashSet<string> _joinedRooms = [];
-
     // Sprint 3 additions:
     // private static PeerDiscovery? _peerDiscovery;
     // private static HeartbeatMonitor? _heartbeatMonitor;
@@ -194,43 +191,58 @@ class Program
                         Console.Clear();
                         break;
                     case CommandType.Create:
-                        _allRooms.Add(command.Args![0]);
+                        if (_client.IsConnected)
+                        {
+                            _client.CreateRoom(command.Args![0]);
+                        } else
+                        {
+                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
+                        }
                         break;
                     case CommandType.Join:
-                        if (!_allRooms.Contains(command.Args![0]))
+                        if (_client.IsConnected)
                         {
-                            _ui.WriteColoredLine("Cannot join non-existant room.");
-                            break;
+                            _client.JoinRoom(command.Args![0]);
+                        } else
+                        {
+                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
                         }
-                        _joinedRooms.Add(command.Args![0]);
-						//TODO actually join rooms
                         break;
                     case CommandType.Leave:
-                        if (!_joinedRooms.Contains(command.Args![0]))
+                        if (_client.IsConnected)
                         {
-                            _ui.WriteColoredLine("Cannot leave a room that you're not already in.");
-                            break;
+                            if (!_client.LeaveRoom(command.Args![0]))
+                            {
+                                _ui.WriteColoredLine("Cannot leave a room that you're not already in.");
+                            }
+                        } else
+                        {
+                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
                         }
-                        _joinedRooms.Add(command.Args![0]);
                         break;
                     case CommandType.Rooms:
-                        _ui.WriteColoredLine("All rooms:");
-                        foreach (string room in _allRooms)
-                        {
-                            Console.WriteLine("  - " + room);
-                        }
-                        _ui.WriteColoredLine("Joined rooms:");
-                        foreach (string room in _joinedRooms)
-                        {
-                            Console.WriteLine("  - " + room);
-                        }
+                        // _ui.WriteColoredLine("All rooms:");
+                        // foreach (string room in _allRooms)
+                        // {
+                        //     Console.WriteLine("  - " + room);
+                        // }
+                        // _ui.WriteColoredLine("Joined rooms:");
+                        // foreach (string room in _joinedRooms)
+                        // {
+                        //     Console.WriteLine("  - " + room);
+                        // }
                         break;
                     case CommandType.Message:
-                        string target = command.Args![0];
-                        if (!_client.SetTarget(target))
+                    if (_client.IsConnected)
+                    {
+                        if (!_client.SetTarget(command.Args![0]))
                         {
-                            _ui.WriteColoredLine("Cannot message non-joined room.");
+                            _ui.WriteColoredLine("Cannot message non-joined target.");
                         }
+                    } else
+                    {
+                        _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
+                    }
                         break;
                     case CommandType.Unknown:
                         _ui.WriteColoredLine("Malformed command: /help to show help.");
