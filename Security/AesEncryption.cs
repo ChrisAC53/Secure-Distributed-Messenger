@@ -79,8 +79,12 @@ public class AesEncryption
         aes.Key = _key;
         aes.Mode = CipherMode.CBC;
         aes.GenerateIV();
-        byte[] utf8 = Encoding.UTF8.GetBytes(plaintext);
-        int cipherLen = aes.GetCiphertextLengthCbc(utf8.Length, PaddingMode.None);
+        int textLength = Encoding.UTF8.GetByteCount(plaintext);
+        int bytesLength = (textLength + 15) & ~0xf;
+        byte[] utf8 = new byte[bytesLength]; // round up to the next multiple of 16
+        Encoding.UTF8.GetBytes(plaintext, 0, plaintext.Length, utf8, 0);
+        for (int i = textLength; i < bytesLength; ++i) utf8[i] = 0xff; // not a valid byte in UTF-8
+        int cipherLen = aes.GetCiphertextLengthCbc(bytesLength, PaddingMode.None);
         byte[] output = new byte[16 + cipherLen];
         Buffer.BlockCopy(aes.IV, 0, output, 0, 16);
         aes.EncryptCbc(utf8, aes.IV, new Span<byte>(output, 16, cipherLen), PaddingMode.None);
@@ -115,6 +119,10 @@ public class AesEncryption
         aes.Mode = CipherMode.CBC;
         aes.IV = ivBuf;
         byte[] utf8 = aes.DecryptCbc(new ReadOnlySpan<byte>(ciphertext, 16, ciphertext.Length - 16), ivBuf, PaddingMode.None);
-        return Encoding.UTF8.GetString(utf8);
+        // strip trailing padding
+        int bytesLength = utf8.Length;
+        while (bytesLength > 0 && utf8[bytesLength - 1] == 0xff)
+            --bytesLength;
+        return Encoding.UTF8.GetString(new ReadOnlySpan<byte>(utf8, 0, bytesLength));
     }
 }
