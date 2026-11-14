@@ -5,8 +5,8 @@
 
 **Team Members:**
 - Chris Carmichael - Asymmetric Encryption/Key Exchange Protocol
-- Matthew Cornell - [Role/Responsibilities]
-- Logan Penza - [Role/Responsibilities]
+- Matthew Cornell - Symmetric Encryption/Key Exchange Protocol/Rooms
+- Logan Penza - Console UI
 
 **Date:** 11/13/26
 
@@ -23,49 +23,62 @@ dotnet build
 ### Encryption Protocol
 
 #### Key Exchange Process
-[Describe step-by-step how keys are exchanged when two peers connect]
 
-1. [Step 1]
-2. [Step 2]
-3. [Step 3]
-4. ...
+Say that Alice wants to send a message to Bob.
+
+1. Alice sends a `KeyExchange` message with an empty content and a target ID
+  of "Bob". Since all messages are signed, this contains her public key, as well
+  as a signature.
+2. Bob receives this message.
+3. Bob generates an AES session key and inserts a mapping from "Alice" to the key
+  in his users dictionary.
+4. Bob encrypts the session key with Alice's public key (present in the initial
+  message).
+5. Bob sends a `SessionKey` message with an encrypted content of the encrypted
+  session key and a target ID of "Alice".
+6. Alice receives this message and decrypts the session key using her private key.
+7. Alice and Bob now share a session key.
 
 #### Message Encryption
-[Describe how messages are encrypted before sending]
+Messages are padded to a multiple of 16 bytes with `0xff` as a padding byte (since
+it is not valid UTF-8, it can be later stripped), then encrypted with AES-256-CBC.
 
-- **Algorithm:** [e.g., AES-256-CBC]
-- **Key Size:** [e.g., 256 bits]
+- **Algorithm:** AES-256-CBC
+- **Key Size:** 256 bits
 - **IV Generation:** Generated using AES' built in generate IV method, each message has unique IV
 
 #### Message Signing
-[Describe how messages are signed and verified]
+Messages are signed and verified by using the SHA-256 hash of the message, along
+with PKCS 1 padding.
 
-- **Algorithm:** [e.g., RSA with SHA-256]
-- **Key Size:** [e.g., 2048 bits]
+- **Algorithm:** RSA with SHA-256
+- **Key Size:** 2048 bits
 
 ---
 
 ## Key Management
 
 ### Key Generation
-[Describe when and how keys are generated]
 
 - **RSA Key Pair:** Each client generates their RSA key pair by creating a 
-	KeyExchange instance before sending messages and storing their KeyExchange
+	`RsaEncryption` instance before sending messages and storing their `RsaEncryption`
 	instance as state in their client instance (which stores their RSA key pair)
-- **AES Session Key:** [When generated, lifetime]
+- **AES Session Key:** The session key is generated when a message would first
+  be sent to a peer (either through DMs or a chat room).
 
 ### Key Storage
 The RSA Key Pairs are stored in the KeyExchange instances in each client along with the 
 public key of whatever peer they're listening to. The server also stores all of the 
 connected client's public RSA keys.
-[Describe how keys are stored during runtime]
+
+AES session keys are stored in a hash map with usernames as keys. When a message
+is sent to a user, their username is used to determine the session key to use.
 
 ### Key Lifetime
 | Key Type | Generated When | Expires When |
 |----------|----------------|--------------|
 | RSA Key Pair | User connects to server | User disconnects from server |
-| AES Session Key | User attempts to message a specific user or room | When user disconnects, their session keys are cleared |
+| AES Session Key | User attempts to message a specific user | When user disconnects, their session keys are cleared |
 
 ---
 
@@ -73,18 +86,15 @@ connected client's public RSA keys.
 
 ### Message Format
 ```
-[Describe your message format, e.g.:]
-[4 bytes: length][1 byte: type][payload]
+[4 bytes: length][JSON payload]
 ```
 
 ### Message Types
 | Type ID | Name | Description |
 |---------|------|-------------|
-| 0x01 | PUBLIC_KEY | RSA public key exchange |
-| 0x02 | SESSION_KEY | Encrypted AES session key |
-| 0x03 | MESSAGE | Encrypted chat message |
-| 0x04 | SIGNED_MESSAGE | Signed and encrypted message |
-| | | |
+| 0 | Text | Signed/encrypted chat message |
+| 1 | KeyExchange | Public key request |
+| 2 | SessionKey | Response with encrypted session key (also pulls double duty as a "leave room") |
 
 ---
 
@@ -105,27 +115,32 @@ target room or are target user) can decrypt the message.
 | Threat | Mitigation |
 |--------|------------|
 | Eavesdropping | AES encryption of all messages |
-| Man-in-the-middle | [Your mitigation] |
+| Man-in-the-middle | AES encryption + Digial signatures |
 | Message tampering | Digital signatures |
-| Replay attacks | [Your mitigation, if any] |
-| | |
 
 ### Known Limitations
 
-[What threats are NOT addressed by your implementation?]
+We trust usernames as authentication, and while we check that messages are signed
+by the public key that they present, there's no check that the public key corresponds
+to the actual user. This means that you can trivially impersonate someone by
+just setting your username to theirs.
+
+In addition, no validation is done for message uniqueness, so a replay attack is
+trivial. This is considered to not be of significant risk, though, because this
+would only allow an attack to resend messages.
 
 ---
 
 ## Features Implemented
 
-- [ ] AES encryption of messages
-- [ X ] RSA key pair generation
-- [ X ] RSA key exchange
-- [ ] AES session key exchange (encrypted with RSA)
-- [ ] Message signing
-- [ ] Signature verification
-- [ ] Multiple simultaneous conversations
-- [ ] Per-conversation encryption keys
+- [x] AES encryption of messages
+- [x] RSA key pair generation
+- [x] RSA key exchange
+- [x] AES session key exchange (encrypted with RSA)
+- [x] Message signing
+- [x] Signature verification
+- [x] Multiple simultaneous conversations
+- [x] Per-conversation encryption keys
 
 ---
 
@@ -134,10 +149,10 @@ target room or are target user) can decrypt the message.
 ### Security Tests
 | Test | Expected Result | Actual Result | Pass/Fail |
 |------|-----------------|---------------|-----------|
-| Messages are encrypted on wire | Cannot read plaintext in network capture | | |
-| Key exchange completes | Both peers have shared session key | | |
-| Tampered message rejected | Signature verification fails | | |
-| Different keys per conversation | Each peer pair has unique keys | | |
+| Messages are encrypted on wire | Cannot read plaintext in network capture | Cannot read plaintext | Pass |
+| Key exchange completes | Both peers have shared session key | Both peers have shared session key | Pass |
+| Tampered message rejected | Signature verification fails | Signature verification fails | Pass |
+| Different keys per conversation | Each peer pair has unique keys | Unique keys | Pass |
 
 ---
 
