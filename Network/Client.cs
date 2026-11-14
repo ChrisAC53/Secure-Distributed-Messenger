@@ -45,7 +45,7 @@ public class Client
     private TcpClient? _client;
     private NetworkStream? _stream;
     private CancellationTokenSource? _cancellationTokenSource;
-	private KeyExchange? _keyExchange;
+	private RsaEncryption? _rsaEncryption;
     public string Username { get; set; } = "User";
     private string? _target;
 	private Dictionary<String, byte[]> _sessionKeys = new();
@@ -91,8 +91,8 @@ public class Client
             Console.WriteLine(e.Message);
             return false;
         }
-		//Create keyexchange instance (and RSA keypair)
-		_keyExchange = new KeyExchange();
+		//Create RSA keypair
+		_rsaEncryption = new RsaEncryption();
 
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
@@ -167,7 +167,7 @@ public class Client
                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
                 if (jsonMsg is null)
                     throw new InvalidDataException("Malformed received message: " + msgStr);
-                if (_keyExchange!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
+                if (_rsaEncryption!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
                     OnMessageReceived?.Invoke(jsonMsg);
             }
         }
@@ -222,7 +222,7 @@ public class Client
             message.Content = string.Empty;
         }
 
-		this._keyExchange!.Signer.SignMessage(message);
+		this._rsaEncryption!.Signer.SignMessage(message);
 
         var json_msg = JsonSerializer.Serialize(message);
         var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
@@ -252,7 +252,7 @@ public class Client
     {
 		if(name[0] != '#') //If not already prepended with '#', prepend it
 			name = '#' + name;
-		this._sessionKeys.Add(name, this._keyExchange!.CreateEncryptedSessionKey());
+		this._sessionKeys.Add(name, AesEncryption.GenerateKey());
         JoinRoom(name);
     }
 
@@ -329,18 +329,33 @@ public class Client
     /// </summary>
     private void handleKeyExchange(Message message)
     {
-		if(message.Type != MessageType.SessionKey) //Non-session-key message
-			return;
-
-		byte[]? sessionKey;
-		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
-		{
-			//TODO
-		} else
-		{
-			//TODO
-		}
-
+        try
+        {
+            switch (message.Type)
+            {
+                case MessageType.KeyExchange:
+                    Message response = new();
+                    byte[] sessionKey;
+                    if (message.TargetPeerId[0] == '#')
+                    {
+                        sessionKey = _sessionKeys[message.TargetPeerId];
+                    } else
+                    {
+                        sessionKey = AesEncryption.GenerateKey();
+                        _sessionKeys[message.Sender] = sessionKey;
+                    }
+                    response.EncryptedContent = _rsaEncryption.EncryptSessionKey(sessionKey, message.PublicKey);
+                    Send(message);
+                    break;
+                case MessageType.SessionKey:
+                    _sessionKeys[message.Sender] = _rsaEncryption.DecryptSessionKey(message.EncryptedContent);
+                    break;
+            }
+        } catch (Exception e)
+        {
+            // we don't want an invalid key exchange to crash our client
+            Console.WriteLine($"Error in key exchange: {e}");
+        }
     }
 
     /// <summary>
