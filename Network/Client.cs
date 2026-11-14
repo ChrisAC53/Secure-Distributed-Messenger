@@ -48,7 +48,8 @@ public class Client
 	private RsaEncryption? _rsaEncryption;
     public string Username { get; set; } = "User";
     private string? _target;
-	private Dictionary<String, byte[]> _sessionKeys = new();
+	private Dictionary<string, byte[]> _sessionKeys = new();
+	private Dictionary<string, HashSet<string>> _roomMembers = new();
 
     private string _serverEndpoint = "";
 
@@ -58,7 +59,7 @@ public class Client
 
     public bool IsConnected => _client?.Connected ?? false;
     public bool HasTarget => _target is not null;
-    public Dictionary<String, byte[]>.KeyCollection Sessions => _sessionKeys.Keys;
+    public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
 
 	public Client()
 	{
@@ -210,11 +211,31 @@ public class Client
             message.Sender = this.Username;
         message.TargetPeerId ??= this._target;
 
+        Console.WriteLine($"Sending message of type {message.Type} from {message.Sender} to {message.TargetPeerId}");
+
+        if (message.Type == MessageType.Text && message.TargetPeerId[0] == '#')
+        {
+            HashSet<string> peers = new();
+            if (_roomMembers.TryGetValue(message.TargetPeerId, out peers))
+            {
+                foreach (string peer in peers)
+                {
+                    Message copy = new();
+                    copy.Content = message.Content;
+                    copy.Timestamp = message.Timestamp;
+                    copy.Type = message.Type;
+                    copy.TargetPeerId = peer;
+                    Send(copy);
+                }
+            }
+            return;
+        }
+
         if (message.TargetPeerId is null)
             throw new InvalidOperationException("Client cannot send message without a target");
 
         // if we have plaintext content, we should encrypt it
-        if (!String.IsNullOrEmpty(message.Content))
+        if (message.Type == MessageType.Text)
         {
             byte[]? sessionKey;
             if (this._sessionKeys.TryGetValue(message.TargetPeerId, out sessionKey))
@@ -252,9 +273,6 @@ public class Client
     /// </summary>
     public void CreateRoom(string name)
     {
-		if(name[0] != '#') //If not already prepended with '#', prepend it
-			name = '#' + name;
-		this._sessionKeys.Add(name, AesEncryption.GenerateKey());
         JoinRoom(name);
     }
 
@@ -269,6 +287,7 @@ public class Client
     {
 		if(name[0] != '#') //If not already prepended with '#', prepend it
 			name = '#' + name;
+		_roomMembers.TryAdd(name, []);
         beginKeyExchange(name);
     }
 
@@ -282,9 +301,14 @@ public class Client
     {
 		if(name[0] != '#') //If not already prepended with '#', prepend it
 			name = '#' + name;
-		if(this._sessionKeys.ContainsKey(name))
-			return this._sessionKeys.Remove(name);
-        return false;
+		if (_target == name)
+		    _target = null;
+		Message message = new();
+		message.Type = MessageType.SessionKey;
+		message.Content = "-" + name;
+		message.TargetPeerId = name;
+		Send(message);
+        return _roomMembers.Remove(name);
     }
 
     /// <summary>
@@ -297,7 +321,7 @@ public class Client
     public bool SetTarget(string target)
     {
         // if we're already listening then we don't need to reexchange keys
-        if (this._sessionKeys.ContainsKey(target))
+        if (this._sessionKeys.ContainsKey(target) || this._roomMembers.ContainsKey(target))
         {
             this._target = target;
             return true;
@@ -344,23 +368,35 @@ public class Client
             {
                 case MessageType.KeyExchange:
                     Message response = new();
-                    byte[] sessionKey;
                     if (message.TargetPeerId![0] == '#')
                     {
-                        response.Sender = message.TargetPeerId;
-                        sessionKey = _sessionKeys[message.TargetPeerId];
-                    } else
+                        response.Content = message.TargetPeerId;
+                        _roomMembers[message.TargetPeerId].Add(message.Sender);
+                    }
+                    byte[]? sessionKey;
+                    if (!_sessionKeys.TryGetValue(message.Sender, out sessionKey))
                     {
                         sessionKey = AesEncryption.GenerateKey();
                         _sessionKeys[message.Sender] = sessionKey;
                     }
-                    response.EncryptedContent = _rsaEncryption!.EncryptSessionKey(sessionKey, message.PublicKey!);
+                    response.EncryptedContent = _rsaEncryption!.EncryptSessionKey(sessionKey!, message.PublicKey!);
                     response.Type = MessageType.SessionKey;
                     response.TargetPeerId = message.Sender;
                     Send(response);
                     break;
                 case MessageType.SessionKey:
-                    _sessionKeys[message.Sender] = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
+                    HashSet<string>? members;
+                    bool isRemove = message.Content.Length > 0 && message.Content[0] == '-';
+                    string room = isRemove ? message.Content.Substring(1) : message.Content;
+                    if (_roomMembers.TryGetValue(room, out members))
+                    {
+                        if (isRemove)
+                            members.Remove(message.Sender);
+                        else
+                            members.Add(message.Sender);
+                    }
+                    if (!isRemove)
+                        _sessionKeys[message.Sender] = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
                     break;
             }
         } catch (Exception e)
@@ -382,34 +418,34 @@ public class Client
     {
         if (String.IsNullOrEmpty(message.TargetPeerId))
             return false;
-        byte[]? sessionKey;
 		//if message's target is a room
 		if(message.TargetPeerId![0] == '#')
 		{
-		    if (!this._sessionKeys.TryGetValue(message.TargetPeerId, out sessionKey))
-				return false; // not in the room
-		} else if (message.TargetPeerId.Equals(this.Username))
+		    return _roomMembers.ContainsKey(message.TargetPeerId);
+		}
+		else if (message.TargetPeerId == this.Username)
 		{
-		    // we want to get the session key if it's available, but we may not be able
-			// to handle it (primarily during key exchange)
-			this._sessionKeys.TryGetValue(message.Sender, out sessionKey);
+		    if (message.Type == MessageType.Text)
+			{
+    		    byte[]? sessionKey;
+    			if (_sessionKeys.TryGetValue(message.Sender, out sessionKey))
+    			{
+                    try
+                    {
+                        message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent!);
+                    }
+                    catch (Exception e)
+                    {
+                        Console.WriteLine($"Failed to decrypt message: {e}");
+                    }
+    			}
+			}
+			return true;
 		}
 		else
-		    return false;
-		// if we have a session key for the sender, we should try to decrypt the message
-		// decryption might fail, either from an intentionally malicious source or
-		// potentially through a key exchange edge case, in which case we should still
-		// pass the message on without decrypting it
-		if (sessionKey is not null)
 		{
-		    try
-			{
-			    message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent!);
-			}
-			catch (Exception)
-			{}
+		    return false;
 		}
-        return true;
     }
 
     /// <summary>

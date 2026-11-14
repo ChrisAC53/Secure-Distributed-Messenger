@@ -222,10 +222,9 @@ class Program
                         break;
                     case CommandType.Rooms:
                         _ui.WriteColoredLine("Joined rooms:");
-                        foreach (string room in _client.Sessions)
+                        foreach (string room in _client.Rooms)
                         {
-                            if (room[0] == '#')
-                                Console.WriteLine("  - " + room);
+                            Console.WriteLine("  - " + room);
                         }
                         break;
                     case CommandType.Message:
