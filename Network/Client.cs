@@ -295,9 +295,16 @@ public class Client
     /// </summary>
     public bool SetTarget(string target)
     {
+        // if we're already listening then we don't need to reexchange keys
+        if (this._sessionKeys.ContainsKey(target))
+        {
+            this._target = target;
+            return true;
+        }
 		//if target is a room but the user hasn't joined it yet, return false
-		if(target[0] == '#' && !this._sessionKeys.ContainsKey(target)) //Target is room
+		if(target[0] == '#') //Target is room
 			return false;
+
 		this._target = target;
 		beginKeyExchange(target);
 		return true;
