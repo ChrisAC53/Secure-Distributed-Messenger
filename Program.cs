@@ -83,9 +83,7 @@ class Program
             _ui.ShowPrompt();
         };
         _server.OnMessageReceived += message => {
-            _ui.DisplayMessage(message);
             _server.Broadcast(message);
-            _ui.ShowPrompt();
         };
         //
         // Client events:
@@ -98,8 +96,11 @@ class Program
             _ui.ShowPrompt();
         };
         _client.OnMessageReceived += message => {
-            _ui.DisplayMessage(message);
-            _ui.ShowPrompt();
+            if (message.Type == MessageType.Text)
+            {
+                _ui.DisplayMessage(message);
+                _ui.ShowPrompt();
+            }
         };
 
 
