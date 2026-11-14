@@ -336,7 +336,7 @@ public class Client
                 case MessageType.KeyExchange:
                     Message response = new();
                     byte[] sessionKey;
-                    if (message.TargetPeerId[0] == '#')
+                    if (message.TargetPeerId![0] == '#')
                     {
                         sessionKey = _sessionKeys[message.TargetPeerId];
                     } else
@@ -344,11 +344,11 @@ public class Client
                         sessionKey = AesEncryption.GenerateKey();
                         _sessionKeys[message.Sender] = sessionKey;
                     }
-                    response.EncryptedContent = _rsaEncryption.EncryptSessionKey(sessionKey, message.PublicKey);
+                    response.EncryptedContent = _rsaEncryption!.EncryptSessionKey(sessionKey, message.PublicKey!);
                     Send(message);
                     break;
                 case MessageType.SessionKey:
-                    _sessionKeys[message.Sender] = _rsaEncryption.DecryptSessionKey(message.EncryptedContent);
+                    _sessionKeys[message.Sender] = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
                     break;
             }
         } catch (Exception e)
@@ -392,7 +392,7 @@ public class Client
 		{
 		    try
 			{
-			    message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent);
+			    message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent!);
 			}
 			catch (Exception)
 			{}

@@ -35,7 +35,7 @@ dotnet build
 
 - **Algorithm:** [e.g., AES-256-CBC]
 - **Key Size:** [e.g., 256 bits]
-- **IV Generation:** Generated using AES' built in generate IV method[How IVs are generated]
+- **IV Generation:** Generated using AES' built in generate IV method, each message has unique IV
 
 #### Message Signing
 [Describe how messages are signed and verified]
@@ -65,7 +65,7 @@ connected client's public RSA keys.
 | Key Type | Generated When | Expires When |
 |----------|----------------|--------------|
 | RSA Key Pair | User connects to server | User disconnects from server |
-| AES Session Key | User attempts to message a specific user or room | TODO |
+| AES Session Key | User attempts to message a specific user or room | When user disconnects, their session keys are cleared |
 
 ---
 
@@ -91,16 +91,15 @@ connected client's public RSA keys.
 ## Threat Model
 
 ### Assets Protected
-- The main asset we are protecting is the message content by encrypting
-- messages using end-to-end encryption. When a user attempts to send a
-- message, they must already have a keyExchange setup with either the
-- other user or room. If not, the asymmetric RSA key exchange process
-- is initiated and the corresponding session key is stored in the client by
-- corresponding room/id. When a message is sent, it is encrypted using AES
-- with the current target's session key. Therefore when a message is broadcast
-- only users that have a matching session key (either because they are in
-- target room or are target user) can decrypt the message.
-== [What are you protecting? e.g., message content, user identity]
+The main asset we are protecting is the message content by encrypting
+messages using end-to-end encryption. When a user attempts to send a
+message, they must already have a keyExchange setup with either the
+other user or room. If not, the asymmetric RSA key exchange process
+is initiated and the corresponding session key is stored in the client by
+corresponding room/id. When a message is sent, it is encrypted using AES
+with the current target's session key. Therefore when a message is broadcast
+only users that have a matching session key (either because they are in
+target room or are target user) can decrypt the message.
 
 ### Threats Addressed
 | Threat | Mitigation |
