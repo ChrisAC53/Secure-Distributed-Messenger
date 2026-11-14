@@ -46,7 +46,8 @@ public class Client
     private NetworkStream? _stream;
     private CancellationTokenSource? _cancellationTokenSource;
 	private KeyExchange? _keyExchange;
-    public string Username {get; set; } = "User";
+    public string Username { get; set; } = "User";
+    private string? _target;
 	private Dictionary<String, byte[]> _sessionKeys = new();
 
     private string _serverEndpoint = "";
@@ -56,6 +57,7 @@ public class Client
     public event Action<Message>? OnMessageReceived;
 
     public bool IsConnected => _client?.Connected ?? false;
+    public bool HasTarget => _target is not null;
 
 	public Client()
 	{
@@ -202,9 +204,18 @@ public class Client
             throw new InvalidOperationException("Cannot have null input stream before sending message");
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
-		
-		
-		//TODO encryption
+
+        message.Sender = this.Username;
+        message.TargetPeerId ??= this._target;
+
+        if (message.TargetPeerId is null)
+            throw new InvalidOperationException("Client cannot send message without a target");
+
+        if (message.Content is not null)
+        {
+            message.Content = null;
+            //TODO encryption
+        }
 
 		this._keyExchange!.Signer.SignMessage(message);
 
@@ -281,6 +292,7 @@ public class Client
 		//if target is a room but the user hasn't joined it yet, return false
 		if(target[0] == '#' && !this._sessionKeys.ContainsKey(target)) //Target is room
 			return false;
+		this._target = target;
 		beginKeyExchange(target);
 		return true;
     }
@@ -313,7 +325,7 @@ public class Client
     {
 		if(message.Type != MessageType.SessionKey) //Non-session-key message
 			return;
-			
+
 		byte[]? sessionKey;
 		if(!_sessionKeys.TryGetValue(message.TargetPeerId!, out sessionKey))
 		{
@@ -322,7 +334,7 @@ public class Client
 		{
 			//TODO
 		}
-		
+
     }
 
     /// <summary>

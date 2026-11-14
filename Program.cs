@@ -58,7 +58,6 @@ class Program
 
     private static HashSet<string> _allRooms = [];
     private static HashSet<string> _joinedRooms = [];
-    private static string? _currentTarget;
 
     // Sprint 3 additions:
     // private static PeerDiscovery? _peerDiscovery;
@@ -227,22 +226,17 @@ class Program
                         break;
                     case CommandType.Message:
                         string target = command.Args![0];
-                        if (target[0] == '#')
+                        if (!_client.SetTarget(target))
                         {
-                            if (!_joinedRooms.Contains(target))
-                            {
-                                _ui.WriteColoredLine("Cannot message non-joined room.");
-                                break;
-                            }
+                            _ui.WriteColoredLine("Cannot message non-joined room.");
                         }
-                        _currentTarget = target;
                         break;
                     case CommandType.Unknown:
                         _ui.WriteColoredLine("Malformed command: /help to show help.");
                         break;
                 }
             }
-            else if (_currentTarget == null)
+            else if (!_client.HasTarget)
             {
                 _ui.WriteColoredLine("Cannot send message because no target for message.");
             }
@@ -250,8 +244,6 @@ class Program
             {
                 Message msg = new();
                 msg.Content = input;
-                msg.Sender = _client.Username;
-                msg.TargetPeerId = _currentTarget;
                 _client.Send(msg);
             }
             else
