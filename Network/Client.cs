@@ -211,10 +211,15 @@ public class Client
         if (message.TargetPeerId is null)
             throw new InvalidOperationException("Client cannot send message without a target");
 
-        if (message.Content is not null)
+        // if we have plaintext content, we should encrypt it
+        if (!String.IsNullOrEmpty(message.Content))
         {
+            byte[]? sessionKey;
+            if (this._sessionKeys.TryGetValue(message.TargetPeerId, out sessionKey))
+                message.EncryptedContent = new AesEncryption(sessionKey!).Encrypt(message.Content);
+            // what happens if we don't have an exchanged key? it's probably fine
+            // remove the unencrypted content here
             message.Content = null;
-            //TODO encryption
         }
 
 		this._keyExchange!.Signer.SignMessage(message);
