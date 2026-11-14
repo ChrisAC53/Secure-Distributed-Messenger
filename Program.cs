@@ -221,16 +221,12 @@ class Program
                         }
                         break;
                     case CommandType.Rooms:
-                        // _ui.WriteColoredLine("All rooms:");
-                        // foreach (string room in _allRooms)
-                        // {
-                        //     Console.WriteLine("  - " + room);
-                        // }
-                        // _ui.WriteColoredLine("Joined rooms:");
-                        // foreach (string room in _joinedRooms)
-                        // {
-                        //     Console.WriteLine("  - " + room);
-                        // }
+                        _ui.WriteColoredLine("Joined rooms:");
+                        foreach (string room in _client.Sessions)
+                        {
+                            if (room[0] == '#')
+                                Console.WriteLine("  - " + room);
+                        }
                         break;
                     case CommandType.Message:
                     if (_client.IsConnected)

@@ -58,6 +58,7 @@ public class Client
 
     public bool IsConnected => _client?.Connected ?? false;
     public bool HasTarget => _target is not null;
+    public Dictionary<String, byte[]>.KeyCollection Sessions => _sessionKeys.Keys;
 
 	public Client()
 	{
