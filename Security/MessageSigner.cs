@@ -96,7 +96,7 @@ public class MessageSigner
     /// </summary>
     public void SignMessage(Message message)
     {
-        message.Signature = this.SignData(message.EncryptedContent);
+        message.Signature = this.SignData(message.EncryptedContent ?? []);
         message.PublicKey = this._rsa.ExportRSAPublicKey();
     }
 

@@ -205,7 +205,8 @@ public class Client
         if (!IsConnected)
             throw new InvalidOperationException("Client can not send message while disconnected");
 
-        message.Sender = this.Username;
+        if (String.IsNullOrEmpty(message.Sender))
+            message.Sender = this.Username;
         message.TargetPeerId ??= this._target;
 
         if (message.TargetPeerId is null)
@@ -338,6 +339,7 @@ public class Client
                     byte[] sessionKey;
                     if (message.TargetPeerId![0] == '#')
                     {
+                        response.Sender = message.TargetPeerId;
                         sessionKey = _sessionKeys[message.TargetPeerId];
                     } else
                     {
@@ -345,7 +347,9 @@ public class Client
                         _sessionKeys[message.Sender] = sessionKey;
                     }
                     response.EncryptedContent = _rsaEncryption!.EncryptSessionKey(sessionKey, message.PublicKey!);
-                    Send(message);
+                    response.Type = MessageType.SessionKey;
+                    response.TargetPeerId = message.Sender;
+                    Send(response);
                     break;
                 case MessageType.SessionKey:
                     _sessionKeys[message.Sender] = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
