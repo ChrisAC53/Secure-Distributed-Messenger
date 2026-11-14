@@ -109,6 +109,9 @@ public class MessageSigner
     /// </summary>
     public bool VerifyMessage(Message message)
     {
-        return this.VerifyData(message.EncryptedContent, message.Signature, message.PublicKey);
+        return
+            message.Signature is not null &&
+            message.PublicKey is not null &&
+            this.VerifyData(message.EncryptedContent ?? [], message.Signature, message.PublicKey);
     }
 }

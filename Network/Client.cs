@@ -368,6 +368,8 @@ public class Client
     /// </summary>
     private bool decryptMessage(Message message)
     {
+        if (String.IsNullOrEmpty(message.TargetPeerId))
+            return false;
         byte[]? sessionKey;
 		//if message's target is a room
 		if(message.TargetPeerId![0] == '#')
