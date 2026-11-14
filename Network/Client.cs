@@ -306,11 +306,12 @@ public class Client
     private void beginKeyExchange(string target)
     {
 		Message msg = new();
-		msg.PublicKey = this._keyExchange!.GetPublicKey();
-		msg.Sender = this.Username;
+		//these are set when we send the message
+		//msg.PublicKey = this._keyExchange!.GetPublicKey();
+		//msg.Sender = this.Username;
 		msg.TargetPeerId = target;
 		msg.Type = MessageType.KeyExchange;
-		handleKeyExchange(msg);
+		Send(msg);
     }
 
     /// <summary>
@@ -347,15 +348,33 @@ public class Client
     /// </summary>
     private bool decryptMessage(Message message)
     {
-		//if message's target is a room and we're in that room
-		if(message.TargetPeerId![0] == '#' && this._sessionKeys.ContainsKey(message.TargetPeerId))
+        byte[]? sessionKey;
+		//if message's target is a room
+		if(message.TargetPeerId![0] == '#')
 		{
-			//TODO
+		    if (!this._sessionKeys.TryGetValue(message.TargetPeerId, out sessionKey))
+				return false; // not in the room
 		} else if (message.TargetPeerId.Equals(this.Username))
 		{
-			//TODO
+		    // we want to get the session key if it's available, but we may not be able
+			// to handle it (primarily during key exchange)
+			this._sessionKeys.TryGetValue(message.Sender, out sessionKey);
 		}
-		//TODO
+		else
+		    return false;
+		// if we have a session key for the sender, we should try to decrypt the message
+		// decryption might fail, either from an intentionally malicious source or
+		// potentially through a key exchange edge case, in which case we should still
+		// pass the message on without decrypting it
+		if (sessionKey is not null)
+		{
+		    try
+			{
+			    message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent);
+			}
+			catch (Exception)
+			{}
+		}
         return true;
     }
 
