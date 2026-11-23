@@ -283,12 +283,13 @@ public class ConsoleUI
                     if (words.Length == 2)
                     {
                         result.CommandType = CommandType.Message;
-                        result.Args = new string[] { words[1] };
+                        result.Args = [words[1]];
                     }
-                    else if (words.Length == 3)
+                    else if (words.Length >= 3)
                     {
                         result.CommandType = CommandType.Message;
-                        result.Args = [words[1], words[2]]; //TODO is this not cleaner?
+                        String message = String.Join(" ", words, 2, words.Length - 2);
+                        result.Args = [words[1], message];
                     }
                     else
                     {

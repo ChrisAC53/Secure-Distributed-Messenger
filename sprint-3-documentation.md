@@ -46,9 +46,15 @@ dotnet run //TODO ??
 | `/peers` | List known peers | `/peers` |
 | `/history` | View message history | `/history` |
 | `/quit` | Exit application | `/quit` |
-| `/create <#room>`| | |
-| | | |
-| | | |
+| `/user <name>`| Set client username | `/user XxProGamer420xX` |
+| `/clear` | Clears screen | `/clear` |
+| `/help` | Lists help/usage messages with commmands and descriptions | `/help` |
+| `/create <#room>`| Create a new chat room | `/create #hub` |
+| `/join <#room>` | Joins the given room | `/join #hub` |
+| `/leave <#room>` | Leave a room | `/leave #hub` |
+| `/rooms` | Lists all rooms | `/rooms` |
+| `/msg <#room> [message]` | Sets current target to room and sends message to that room if applicable | `/msg #hub This is a message` |
+| `msg <@peer> [message]` | Sets current target to peer (and connects if needed) and sends message to that peer if applicable | `/msg XxProGamer420xX This is also a message` |
 
 ---
 

@@ -234,9 +234,8 @@ class Program
                             {
                                 _ui.WriteColoredLine("Cannot message non-joined target.");
                             }
-                            if (command.Args.Length == 2) //Has optional argument of [msg]
+                            if (command.Args.Length >= 2) //Has optional argument of [msg]
                             {
-                                //TODO Check??
                                 Message msg = new();
                                 msg.Content = input;
                                 _client.Send(msg);
