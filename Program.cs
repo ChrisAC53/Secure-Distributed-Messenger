@@ -175,10 +175,10 @@ class Program
                     case CommandType.User:
                         _client.Username = command.Args![0];
                         break;
-                    case CommandType.Peers:
+                    case CommandType.Peers: //TODO
                         _ui.WriteColoredLine("/peers not implemented until Sprint 3.");
                         break;
-                    case CommandType.History:
+                    case CommandType.History: //TODO
                         _ui.WriteColoredLine("/history not implemented until Sprint 3.");
                         break;
                     case CommandType.Quit:
@@ -228,16 +228,23 @@ class Program
                         }
                         break;
                     case CommandType.Message:
-                    if (_client.IsConnected)
-                    {
-                        if (!_client.SetTarget(command.Args![0]))
+                        if (_client.IsConnected)
                         {
-                            _ui.WriteColoredLine("Cannot message non-joined target.");
+                            if (!_client.SetTarget(command.Args![0]))
+                            {
+                                _ui.WriteColoredLine("Cannot message non-joined target.");
+                            }
+                            if (command.Args.Length == 2) //Has optional argument of [msg]
+                            {
+                                //TODO Check??
+                                Message msg = new();
+                                msg.Content = input;
+                                _client.Send(msg);
+                            }
+                        } else
+                        {
+                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
                         }
-                    } else
-                    {
-                        _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
-                    }
                         break;
                     case CommandType.Unknown:
                         _ui.WriteColoredLine("Malformed command: /help to show help.");

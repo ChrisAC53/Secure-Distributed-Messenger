@@ -4,7 +4,7 @@
 **Team Name:** The Bigs D0G5
 
 **Team Members:**
-- Chris Carmichael - [Role/Responsibilities]
+- Chris Carmichael - Console UI, [Role/Responsibilities]
 - Matthew Cornell - [Role/Responsibilities]
 - Logan Penza - [Role/Responsibilities]
 
@@ -15,15 +15,18 @@
 ## Build & Run Instructions
 
 ### Prerequisites
+- .NET 9.0
 - [List all required software]
 
 ### Building
 ```
-[Commands to build]
+dotnet restore
+dotnet build
 ```
 
 ### Running
 ```
+dotnet run //TODO ??
 [Commands to run]
 ```
 
@@ -43,6 +46,8 @@
 | `/peers` | List known peers | `/peers` |
 | `/history` | View message history | `/history` |
 | `/quit` | Exit application | `/quit` |
+| `/create <#room>`| | |
+| | | |
 | | | |
 
 ---

@@ -102,26 +102,27 @@ public class ConsoleUI
     public void ShowHelp()
     {
         WriteColoredLine("Available commands:");
-        WriteColoredLine("  /connect <host> <port> - connect to a server at the given host and port");
-        WriteColoredLine("  /listen <port>         - start a server listening on the given port");
-        WriteColoredLine("  /user <name>           - sets the username for the session");
-        WriteColoredLine("  /peers                 - list connected peers");
-        WriteColoredLine("  /history               - show message history");
-        WriteColoredLine("  /clear                 - clears the screen");
-        WriteColoredLine("  /exit                  - exit the program");
-        WriteColoredLine("  /quit                  - exit the program");
-        WriteColoredLine("  /help                  - show this help message");
+        WriteColoredLine("  /connect <host> <port>  - connect to a server at the given host and port");
+        WriteColoredLine("  /listen <port>          - start a server listening on the given port");
+        WriteColoredLine("  /user <name>            - sets the username for the session");
+        WriteColoredLine("  /peers                  - list connected peers");
+        WriteColoredLine("  /history                - show message history");
+        WriteColoredLine("  /clear                  - clears the screen");
+        WriteColoredLine("  /quit                   - Disconnect and exit the program");
+        WriteColoredLine("  /help                   - show this help message");
         WriteColoredLine("  /create <#room>         - creates a new room");
         WriteColoredLine("  /join <#room>           - joins the specified room");
         WriteColoredLine("  /leave <#room>          - leaves the specified room");
-        WriteColoredLine("  /rooms                 - lists all rooms");
-        WriteColoredLine("  /msg <#room/user>       - change messaging target to specified room or user");
+        WriteColoredLine("  /rooms                  - lists all rooms");
+        WriteColoredLine("  /msg <#room/user> [msg] - change messaging target to specified room or user");
+        WriteColoredLine("  /peers                  - list known peers");
+        WriteColoredLine("  /history                - view message history");
     }
 
     /// <summary>
     /// Parse user input and return a CommandResult.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Check if input starts with "/" - if not, it's a regular message:
     ///    - Return CommandResult with IsCommand = false, Message = input
     ///
@@ -283,6 +284,11 @@ public class ConsoleUI
                     {
                         result.CommandType = CommandType.Message;
                         result.Args = new string[] { words[1] };
+                    }
+                    else if (words.Length == 3)
+                    {
+                        result.CommandType = CommandType.Message;
+                        result.Args = [words[1], words[2]]; //TODO is this not cleaner?
                     }
                     else
                     {
