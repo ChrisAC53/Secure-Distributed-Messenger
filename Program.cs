@@ -57,8 +57,8 @@ class Program
     private static ConsoleUI _ui = new();
 
     // Sprint 3 additions:
-    // private static PeerDiscovery? _peerDiscovery;
-    // private static HeartbeatMonitor? _heartbeatMonitor;
+    private static PeerDiscovery? _peerDiscovery;
+    private static HeartbeatMonitor? _heartbeatMonitor;
 
     static async Task Main(string[] args)
     {

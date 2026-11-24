@@ -39,7 +39,7 @@ namespace SecureMessenger.Network;
 public class Server
 {
     private TcpListener? _listener;
-    private readonly List<TcpClient> _clients = new();
+    private readonly List<Peer> _clients = new();
     private readonly object _clientsLock = new();
     private CancellationTokenSource? _cancellationTokenSource;
 
@@ -102,6 +102,7 @@ public class Server
                 }
                 OnClientConnected?.Invoke(endpoint);
 				//TODO store client public key?
+                //TODO wrap in peer?
                 _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
             }
             catch (OperationCanceledException)
@@ -118,7 +119,7 @@ public class Server
     /// <summary>
     /// Receive loop for a specific client - reads messages until disconnection.
     ///
-    /// TODO: test
+    /// TODO: Implement Sprint 3
     /// 1. Get the NetworkStream from the client
     /// 2. Create a 4-byte buffer for reading message length
     /// 3. Loop while not cancelled and client is connected:
@@ -193,7 +194,7 @@ public class Server
     /// <summary>
     /// Clean up a disconnected client.
     ///
-    /// TODO: test
+    /// TODO: Implement Sprint 3
     /// 1. Remove the client from _clients (with proper locking)
     /// 2. Close the client connection
     /// 3. Invoke OnClientDisconnected event
@@ -201,13 +202,13 @@ public class Server
     /// Sprint 3: This will be refactored to DisconnectPeer(Peer peer)
     /// to handle richer peer state and trigger reconnection attempts.
     /// </summary>
-    private void DisconnectClient(TcpClient client, string endpoint)
+    private void DisconnectClient(Peer client, string endpoint)
     {
         lock (_clientsLock)
         {
             _clients.Remove(client);
         }
-        client.Close();
+        client.Client!.Close();
         OnClientDisconnected?.Invoke(endpoint);
     }
 
@@ -232,17 +233,17 @@ public class Server
         var lenBytes = BitConverter.GetBytes(bytes.Length);
         lock (_clientsLock)
         {
-            foreach (TcpClient c in _clients)
+            foreach (Peer c in _clients)
             {
                 try
                 {
-                    var s = c.GetStream();
+                    var s = c.Stream!;
                     s.Write(lenBytes, 0, 4);
                     s.Write(bytes, 0, bytes.Length);
                 }
                 catch (ObjectDisposedException)
                 {
-                    DisconnectClient(c, c.Client.RemoteEndPoint?.ToString() ?? "");
+                    DisconnectClient(c, c.Client!.Client.RemoteEndPoint?.ToString() ?? ""); //TODO is this correct?
                 }
                 catch (IOException) { }
             }
@@ -267,9 +268,9 @@ public class Server
 
         lock (_clientsLock)
         {
-            foreach (TcpClient curr in _clients)
+            foreach (Peer curr in _clients)
             {
-                curr.Close();
+                curr.Client!.Close();
             }
             _clients.Clear();
         }

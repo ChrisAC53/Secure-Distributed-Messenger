@@ -69,7 +69,7 @@ public class Client
     /// <summary>
     /// Connect to a server at the specified address and port.
     ///
-    /// TODO: test
+    /// TODO: Implement Sprint 3
     /// 1. Create a new CancellationTokenSource
     /// 2. Create a new TcpClient
     /// 3. Connect asynchronously using await _client.ConnectAsync(host, port)
@@ -108,7 +108,7 @@ public class Client
     /// Receive loop - runs on background thread.
     /// Uses length-prefix framing: 4 bytes for length, then JSON payload.
     ///
-    /// TODO: test
+    /// TODO: Implement Sprint 3
     /// 1. Create a 4-byte buffer for reading message length
     /// 2. Loop while not cancelled and client is connected:
     ///    a. Read 4 bytes for the message length
@@ -211,9 +211,9 @@ public class Client
             message.Sender = this.Username;
         message.TargetPeerId ??= this._target;
 
-        if (message.Type == MessageType.Text && message.TargetPeerId[0] == '#')
+        if (message.Type == MessageType.Text && message.TargetPeerId![0] == '#')
         {
-            HashSet<string> peers = new();
+            HashSet<string>? peers = new();
             if (_roomMembers.TryGetValue(message.TargetPeerId, out peers))
             {
                 foreach (string peer in peers)
