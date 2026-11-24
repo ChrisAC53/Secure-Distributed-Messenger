@@ -53,8 +53,8 @@ public class Client
 
     private string _serverEndpoint = "";
 
-    public event Action<string>? OnConnected;
-    public event Action<string>? OnDisconnected;
+    public event Action<Peer>? OnConnected;
+    public event Action<Peer>? OnDisconnected;
     public event Action<Message>? OnMessageReceived;
 
     public bool IsConnected => _client?.Connected ?? false;
@@ -93,13 +93,19 @@ public class Client
             Console.WriteLine(e.Message);
             return false;
         }
-		//Create RSA keypair
-		_rsaEncryption = new RsaEncryption();
+        var peer = new Peer();
+        peer.Client = _client;
+        peer.Stream = _client.GetStream(); //TODO this & line 102 feel very redundant? I feel like I'm missing something
+		
+		_rsaEncryption = new RsaEncryption(); //Create RSA keypair
 
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
+        // _client.Client.RemoteEndPoint.Port //TODO this
+        // _serverEndpoint = _client.Client.RemoteEndPoint.ToString();
 
-        OnConnected?.Invoke(_serverEndpoint);
+
+        OnConnected?.Invoke(_serverEndpoint); //TODO what are we supposed to be sending here??
         _ = Task.Run(() => ReceiveAsync());
         return true;
     }

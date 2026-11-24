@@ -45,8 +45,8 @@ public class Server
 
     // Events: invoke these with OnXxx?.Invoke(...) when something happens
     // Program.cs subscribes with: server.OnXxx += (args) => { ... };
-    public event Action<string>? OnClientConnected;      // endpoint string, e.g. "192.168.1.5:54321"
-    public event Action<string>? OnClientDisconnected;
+    public event Action<Peer>? OnClientConnected;      // endpoint string, e.g. "192.168.1.5:54321"
+    public event Action<Peer>? OnClientDisconnected;
     public event Action<Message>? OnMessageReceived;
 
     public int Port { get; private set; }
@@ -243,7 +243,7 @@ public class Server
                 }
                 catch (ObjectDisposedException)
                 {
-                    DisconnectClient(c, c.Client!.Client.RemoteEndPoint?.ToString() ?? ""); //TODO is this correct?
+                    DisconnectClient(c, c.Client!.Client.RemoteEndPoint?.ToString() ?? "");
                 }
                 catch (IOException) { }
             }
