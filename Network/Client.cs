@@ -100,12 +100,11 @@ public class Client
 		_rsaEncryption = new RsaEncryption(); //Create RSA keypair
 
         _stream = _client.GetStream();
-        _serverEndpoint = host + ":" + port;
-        _client.Client.RemoteEndPoint.Port //TODO this
-        _serverEndpoint = _client.Client.RemoteEndPoint.ToString();
+
+        _serverEndpoint = _client.Client.RemoteEndPoint!.ToString();
 
 
-        OnConnected?.Invoke(_serverEndpoint); //TODO what are we supposed to be sending here??
+        OnConnected?.Invoke(peer);
         _ = Task.Run(() => ReceiveAsync());
         return true;
     }
