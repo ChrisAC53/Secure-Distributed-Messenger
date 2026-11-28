@@ -94,6 +94,7 @@ public class Server
         {
             try
             {
+                //TODO create peer?
                 TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
                 String endpoint = client.Client.RemoteEndPoint?.ToString() ?? ""; //Default to empty string if null
                 lock (_clientsLock)

@@ -60,6 +60,12 @@ public class PeerDiscovery
     /// </summary>
     public void Start(int tcpPort)
     {
+        this.TcpPort = tcpPort;
+        _cancellationTokenSource = new CancellationTokenSource();
+        this._udpClient = new UdpClient(this.TcpPort); //TODO correct? feels weird
+        this._udpClient.EnableBroadcast = true;
+        //TODO finish
+
         throw new NotImplementedException("Implement Start() - see TODO in comments above");
     }
 

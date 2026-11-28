@@ -270,6 +270,7 @@ class Program
         // 1. Stop the server
         // 2. Disconnect the client
         // 3. (Sprint 3) Stop peer discovery and heartbeat monitor
+        //TODO implement sprint 3
 
         if (_server.IsListening)
         {

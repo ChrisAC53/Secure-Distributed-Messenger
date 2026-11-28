@@ -61,7 +61,7 @@ public class Client
     public bool HasTarget => _target is not null;
     public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
 
-	public Client()
+	public Client() //TODO CHANGE/DELETE
 	{
 	    OnMessageReceived += handleKeyExchange;
 	}
@@ -96,12 +96,14 @@ public class Client
         var peer = new Peer();
         peer.Client = _client;
         peer.Stream = _client.GetStream(); //TODO this & line 102 feel very redundant? I feel like I'm missing something
+        //TODO key exchange should happen here
+        //TODO perhaps we make key exchange async?
 		
 		_rsaEncryption = new RsaEncryption(); //Create RSA keypair
 
         _stream = _client.GetStream();
 
-        _serverEndpoint = _client.Client.RemoteEndPoint!.ToString();
+        _serverEndpoint = _client.Client.RemoteEndPoint!.ToString()!;
 
 
         OnConnected?.Invoke(peer);
