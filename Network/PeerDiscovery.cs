@@ -18,6 +18,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Collections.Concurrent;
 using SecureMessenger.Core;
+using System.Text.Json;
 
 namespace SecureMessenger.Network;
 
@@ -49,7 +50,7 @@ public class PeerDiscovery
     /// <summary>
     /// Start broadcasting presence and listening for other peers.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Store the TCP port
     /// 2. Create a new CancellationTokenSource
     /// 3. Create a UdpClient on the broadcast port
@@ -62,11 +63,15 @@ public class PeerDiscovery
     {
         this.TcpPort = tcpPort;
         _cancellationTokenSource = new CancellationTokenSource();
-        this._udpClient = new UdpClient(this.TcpPort); //TODO correct? feels weird
+        this._udpClient = new UdpClient(_broadcastPort); //TODO correct? feels weird
         this._udpClient.EnableBroadcast = true;
-        //TODO finish
-
-        throw new NotImplementedException("Implement Start() - see TODO in comments above");
+        
+        //Start our threads and background tasks for looping
+        this._listenThread = new Thread(ListenLoop);
+        this._listenThread.Start();
+        this._broadcastThread = new Thread(BroadcastLoop);
+        this._broadcastThread.Start();
+        _ = Task.Run(() => TimeoutCheckLoop());
     }
 
     /// <summary>
@@ -83,6 +88,24 @@ public class PeerDiscovery
     /// </summary>
     private void BroadcastLoop()
     {
+        var endpoint = new IPEndPoint(IPAddress.Broadcast, _broadcastPort);
+        while (!_cancellationTokenSource!.IsCancellationRequested)
+        {
+            try
+            {
+                var msg = new Message();
+                msg.Type = MessageType.PeerDiscovery;
+                msg.Content = $"PEER:{this.LocalPeerId}:{this.TcpPort}";
+
+                var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(msg));
+                this._udpClient!.Send(bytes, endpoint);
+                Thread.Sleep(5000);
+            } catch (SocketException)
+            {
+                //TODO handle?
+            }
+            
+        }
         throw new NotImplementedException("Implement BroadcastLoop() - see TODO in comments above");
     }
 
@@ -99,6 +122,8 @@ public class PeerDiscovery
     /// </summary>
     private void ListenLoop()
     {
+
+
         throw new NotImplementedException("Implement ListenLoop() - see TODO in comments above");
     }
 
@@ -156,6 +181,9 @@ public class PeerDiscovery
     /// </summary>
     public void Stop()
     {
+        _cancellationTokenSource?.Cancel();
+        _udpClient?.Close();
+        //TODO wait for threads to finish?
         throw new NotImplementedException("Implement Stop() - see TODO in comments above");
     }
 }
