@@ -102,11 +102,9 @@ public class PeerDiscovery
                 Thread.Sleep(5000);
             } catch (SocketException)
             {
-                //TODO handle?
+                Console.WriteLine("Network/Socket Error");
             }
-            
         }
-        throw new NotImplementedException("Implement BroadcastLoop() - see TODO in comments above");
     }
 
     /// <summary>
@@ -122,8 +120,25 @@ public class PeerDiscovery
     /// </summary>
     private void ListenLoop()
     {
-
-
+        var endpoint = new IPEndPoint(IPAddress.Any, _broadcastPort);
+        while (!_cancellationTokenSource!.IsCancellationRequested)
+        {
+            try
+            {
+                //var bytes = await _udpClient.ReceiveAsync(_cancellationTokenSource.Token)
+                //TODO how do we receive data if not async??
+                //TODO or if not async how do we block until data availible?
+                //TODO ^ maybe using _udpClient.Availible, but how do we make sure we've gotten entire message?? OH WAIT THATS UDP RIGHT?
+                //var bytes = await _udpClient.Receive(endpoint);
+                var msg = Encoding.UTF8.GetString(bytes);
+                //TODO how to get sender IPAddress?
+                if(msg.StartsWith("PEER:"))
+                    ProcessDiscoveryMessage(msg, );
+            } catch (SocketException)
+            {
+                Console.WriteLine("Network/Socket Error");
+            }
+        }
         throw new NotImplementedException("Implement ListenLoop() - see TODO in comments above");
     }
 
@@ -142,6 +157,11 @@ public class PeerDiscovery
     /// </summary>
     private void ProcessDiscoveryMessage(string message, IPAddress senderAddress)
     {
+        var msg = message.Split(':');
+        if(msg.Length < 3)
+            throw new ArgumentException($"Expected discovery message of format: \"PEER:peerId:port\", received: {message}");
+        
+
         throw new NotImplementedException("Implement ProcessDiscoveryMessage() - see TODO in comments above");
     }
 
@@ -160,6 +180,7 @@ public class PeerDiscovery
     /// </summary>
     private async Task TimeoutCheckLoop()
     {
+
         throw new NotImplementedException("Implement TimeoutCheckLoop() - see TODO in comments above");
     }
 
