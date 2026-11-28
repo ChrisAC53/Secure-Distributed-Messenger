@@ -101,8 +101,8 @@ public class Client
 
         _stream = _client.GetStream();
         _serverEndpoint = host + ":" + port;
-        // _client.Client.RemoteEndPoint.Port //TODO this
-        // _serverEndpoint = _client.Client.RemoteEndPoint.ToString();
+        _client.Client.RemoteEndPoint.Port //TODO this
+        _serverEndpoint = _client.Client.RemoteEndPoint.ToString();
 
 
         OnConnected?.Invoke(_serverEndpoint); //TODO what are we supposed to be sending here??

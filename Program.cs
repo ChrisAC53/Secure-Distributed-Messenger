@@ -71,12 +71,12 @@ class Program
         // 4. (Optional) Create MessageQueue if using producer/consumer pattern
 
         // Server events:
-        _server.OnClientConnected += endpoint => {
-            _ui.DisplaySystem($"Client connected: {endpoint}");
+        _server.OnClientConnected += peer => {
+            _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
-        _server.OnClientDisconnected += endpoint => {
-            _ui.DisplaySystem($"Client disconnected: {endpoint}");
+        _server.OnClientDisconnected += peer => {
+            _ui.DisplaySystem($"Client disconnected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
         _server.OnMessageReceived += message => {
@@ -84,12 +84,12 @@ class Program
         };
         //
         // Client events:
-        _client.OnConnected += endpoint => {
-            _ui.DisplaySystem($"Connected to: {endpoint}");
+        _client.OnConnected += peer => {
+            _ui.DisplaySystem($"Connected to: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
-        _client.OnDisconnected += endpoint => {
-            _ui.DisplaySystem($"Disconnected from: {endpoint}");
+        _client.OnDisconnected += peer => {
+            _ui.DisplaySystem($"Disconnected from: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
         _client.OnMessageReceived += message => {
