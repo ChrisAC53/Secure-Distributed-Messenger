@@ -4,7 +4,7 @@
 **Team Name:** The Bigs D0G5
 
 **Team Members:**
-- Chris Carmichael - Console UI, [Role/Responsibilities]
+- Chris Carmichael - Console UI, PeerDiscovery
 - Matthew Cornell - [Role/Responsibilities]
 - Logan Penza - [Role/Responsibilities]
 
@@ -34,7 +34,7 @@ dotnet run //TODO ??
 | Argument | Description | Default |
 |----------|-------------|---------|
 | | | |
-
+TODO
 ---
 
 ## Application Commands

@@ -110,7 +110,7 @@ public class PeerDiscovery
     /// <summary>
     /// Listen for peer broadcast messages.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Create an IPEndPoint for receiving (IPAddress.Any, _broadcastPort)
     /// 2. Loop while cancellation not requested:
     ///    a. Receive data from UDP client (blocks until data available)
@@ -125,21 +125,19 @@ public class PeerDiscovery
         {
             try
             {
-                //var bytes = await _udpClient.ReceiveAsync(_cancellationTokenSource.Token)
-                //TODO how do we receive data if not async??
-                //TODO or if not async how do we block until data availible?
-                //TODO ^ maybe using _udpClient.Availible, but how do we make sure we've gotten entire message?? OH WAIT THATS UDP RIGHT?
-                //var bytes = await _udpClient.Receive(endpoint);
-                var msg = Encoding.UTF8.GetString(bytes);
-                //TODO how to get sender IPAddress?
-                if(msg.StartsWith("PEER:"))
-                    ProcessDiscoveryMessage(msg, );
+                if (this._udpClient!.Available != 0) //TODO is this best way to "block until data availible?
+                {
+                    var bytes = this._udpClient!.Receive(ref endpoint);
+                    var msg = Encoding.UTF8.GetString(bytes);
+                    if(msg.StartsWith("PEER:"))
+                        ProcessDiscoveryMessage(msg, endpoint.Address);
+                }
+                
             } catch (SocketException)
             {
                 Console.WriteLine("Network/Socket Error");
             }
         }
-        throw new NotImplementedException("Implement ListenLoop() - see TODO in comments above");
     }
 
     /// <summary>
@@ -160,7 +158,17 @@ public class PeerDiscovery
         var msg = message.Split(':');
         if(msg.Length < 3)
             throw new ArgumentException($"Expected discovery message of format: \"PEER:peerId:port\", received: {message}");
+        var peerId = msg[1];
+        if(peerId.Equals(this.LocalPeerId)) //The peer we've descovered is ourself
+            return;
+        var port = int.Parse(msg[2]); //TODO parse? try parse? Convert.ToInt32?
         
+        var peer = new Peer();
+        peer.Id = peerId;
+        peer.Port = port;
+        peer.LastSeen = DateTime.Now; //TODO will this have issues if systems clocks aren't synced?
+        //TODO any other info we need? names? -- maybe relay that?
+        _knownPeers.AddOrUpdate(peerId, peer, (peerId, peer.LastSeen) => DateTime.Now); //TODO how tf do I do a lamdba I have forgotten
 
         throw new NotImplementedException("Implement ProcessDiscoveryMessage() - see TODO in comments above");
     }
