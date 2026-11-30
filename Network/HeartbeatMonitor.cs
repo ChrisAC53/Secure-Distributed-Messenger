@@ -92,6 +92,8 @@ public class HeartbeatMonitor
     /// </summary>
     public void StopMonitoring(string peerId)
     {
+        this._lastHeartbeat.Remove(peerId);
+        _lastHeartbeat.Rem
         throw new NotImplementedException("Implement StopMonitoring() - see TODO in comments above");
     }
 

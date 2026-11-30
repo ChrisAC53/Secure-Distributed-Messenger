@@ -58,7 +58,7 @@ class Program
 
     // Sprint 3 additions:
     private static PeerDiscovery? _peerDiscovery = new(); //TODO why is this nullable?
-    private static HeartbeatMonitor? _heartbeatMonitor;
+    private static HeartbeatMonitor? _heartbeatMonitor = new();
 
     static async Task Main(string[] args)
     {
@@ -103,12 +103,13 @@ class Program
         //PeerDiscovery Events:
         _peerDiscovery!.OnPeerDiscovered += peer =>
         {
+            _heartbeatMonitor?.StartMonitoring(peer.Id);
             //TODO
         };
         _peerDiscovery!.OnPeerLost += peer =>
         {
+            _heartbeatMonitor?.StopMonitoring(peer.Id);
             //TODO
-            //TODO call heartbeat monitors stopMonitor?
         };
         //TODO need to subscribe to PeerDiscovery Events
         //TODO I think when peerdiscovery finds new peer, we make new heartbeat monitor for each peer?
