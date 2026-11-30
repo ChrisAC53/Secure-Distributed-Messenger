@@ -77,7 +77,7 @@ public class PeerDiscovery
     /// <summary>
     /// Periodically broadcast our presence to the network.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Create an IPEndPoint for broadcast (IPAddress.Broadcast, _broadcastPort)
     /// 2. Loop while cancellation not requested:
     ///    a. Create discovery message: "PEER:{LocalPeerId}:{TcpPort}"
@@ -143,7 +143,7 @@ public class PeerDiscovery
     /// <summary>
     /// Parse a discovery message and add/update the peer.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Split the message by ':' - format is "PEER:peerId:port"
     /// 2. Validate we have at least 3 parts
     /// 3. Extract peerId (parts[1]) and port (parts[2])
@@ -168,9 +168,7 @@ public class PeerDiscovery
         peer.Port = port;
         peer.LastSeen = DateTime.Now; //TODO will this have issues if systems clocks aren't synced?
         //TODO any other info we need? names? -- maybe relay that?
-        _knownPeers.AddOrUpdate(peerId, peer, (peerId, peer.LastSeen) => DateTime.Now); //TODO how tf do I do a lamdba I have forgotten
-
-        throw new NotImplementedException("Implement ProcessDiscoveryMessage() - see TODO in comments above");
+        _knownPeers.AddOrUpdate(peerId, peer, (id, oldpeer) => peer);
     }
 
     /// <summary>
@@ -188,7 +186,14 @@ public class PeerDiscovery
     /// </summary>
     private async Task TimeoutCheckLoop()
     {
+        while (!_cancellationTokenSource!.IsCancellationRequested)
+        {
+            //TODO
+            var currTime = DateTime.Now;
+            //TODO
 
+            await Task.Delay(5000);
+        }
         throw new NotImplementedException("Implement TimeoutCheckLoop() - see TODO in comments above");
     }
 
