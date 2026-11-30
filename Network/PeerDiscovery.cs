@@ -1,4 +1,4 @@
-// [Your Name Here]
+// Chris Carmichael
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 3: P2P & Advanced Features
@@ -215,16 +215,17 @@ public class PeerDiscovery
     /// <summary>
     /// Stop discovery.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Cancel the cancellation token
     /// 2. Close the UDP client
     /// 3. Wait for threads to finish (with timeout)
     /// </summary>
     public void Stop()
     {
-        _cancellationTokenSource?.Cancel();
-        _udpClient?.Close();
-        //TODO wait for threads to finish?
-        throw new NotImplementedException("Implement Stop() - see TODO in comments above");
+        this._cancellationTokenSource?.Cancel();
+        this._udpClient?.Close();
+        //TODO I assume timeout is still 30s?
+        this._broadcastThread?.Join(30000);
+        this._listenThread?.Join(30000);
     }
 }

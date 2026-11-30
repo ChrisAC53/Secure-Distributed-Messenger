@@ -99,6 +99,7 @@ Peer A                          Peer B
 [Describe how messages flow through the system]
 
 ### Peer Discovery Protocol
+
 [Describe UDP broadcast format and discovery process]
 
 #### Broadcast Message Format

@@ -57,8 +57,8 @@ class Program
     private static ConsoleUI _ui = new();
 
     // Sprint 3 additions:
-    private static PeerDiscovery? _peerDiscovery;
-    private static HeartbeatMonitor? _heartbeatMonitor;
+    private static PeerDiscovery? _peerDiscovery = new();
+    private static HeartbeatMonitor? _heartbeatMonitor = new();
 
     static async Task Main(string[] args)
     {
@@ -99,6 +99,7 @@ class Program
                 _ui.ShowPrompt();
             }
         };
+        //TODO need to subscribe to PeerDiscovery Events
 
 
 
@@ -134,6 +135,7 @@ class Program
             {
                 switch (command.CommandType)
                 {
+                    //TODO unsure of how we want to start PeerDiscovery & bootstrap
                     case CommandType.Connect:
                         if (_client.IsConnected)
                         {
