@@ -174,7 +174,7 @@ public class PeerDiscovery
     /// <summary>
     /// Periodically check for peers that have timed out (no broadcast in 30 seconds).
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Loop while cancellation not requested:
     ///    a. Define timeout as 30 seconds
     ///    b. Get current time
@@ -188,13 +188,20 @@ public class PeerDiscovery
     {
         while (!_cancellationTokenSource!.IsCancellationRequested)
         {
-            //TODO
+            int timeout = 30;
             var currTime = DateTime.Now;
-            //TODO
-
+            foreach(KeyValuePair<String, Peer> pair in _knownPeers)
+            {
+                //If current peer was last seen more than timeout (30) seconds ago
+                if((currTime - pair.Value.LastSeen).Seconds > timeout)
+                {
+                    //Remove the peer and relay that it has been declared dead to other peers
+                    _knownPeers.TryRemove(pair);
+                    OnPeerLost?.Invoke(pair.Value);
+                }
+            }
             await Task.Delay(5000);
         }
-        throw new NotImplementedException("Implement TimeoutCheckLoop() - see TODO in comments above");
     }
 
     /// <summary>
