@@ -168,6 +168,8 @@ public class PeerDiscovery
         peer.Port = port;
         peer.LastSeen = DateTime.Now; //TODO will this have issues if systems clocks aren't synced?
         //TODO any other info we need? names? -- maybe relay that?
+        if (!_knownPeers.ContainsKey(peerId))
+            OnPeerDiscovered!.Invoke(peer);
         _knownPeers.AddOrUpdate(peerId, peer, (id, oldpeer) => peer);
     }
 
@@ -202,6 +204,7 @@ public class PeerDiscovery
             }
             await Task.Delay(5000);
         }
+        //TODO should this not be used somewhere -- like heartbeatMonitor??
     }
 
     /// <summary>

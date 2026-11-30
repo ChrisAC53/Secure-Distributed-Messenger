@@ -4,7 +4,7 @@
 **Team Name:** The Bigs D0G5
 
 **Team Members:**
-- Chris Carmichael - Console UI, PeerDiscovery
+- Chris Carmichael - Console UI, PeerDiscovery, Heartbeat Monitor
 - Matthew Cornell - [Role/Responsibilities]
 - Logan Penza - [Role/Responsibilities]
 

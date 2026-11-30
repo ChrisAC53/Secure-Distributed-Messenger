@@ -1,4 +1,4 @@
-// [Your Name Here]
+// Chris Carmichael
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 3: P2P & Advanced Features
@@ -48,13 +48,14 @@ public class HeartbeatMonitor
     /// <summary>
     /// Start the heartbeat monitoring loop.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Create a new CancellationTokenSource
     /// 2. Start MonitorLoop as a background task
     /// </summary>
     public void Start()
     {
-        throw new NotImplementedException("Implement Start() - see TODO in comments above");
+        this._cancellationTokenSource = new CancellationTokenSource();
+        _ = Task.Run(() => MonitorLoop());
     }
 
     /// <summary>
@@ -110,6 +111,12 @@ public class HeartbeatMonitor
     /// </summary>
     private async Task MonitorLoop()
     {
+        while (!_cancellationTokenSource!.IsCancellationRequested)
+        {
+            //TODO
+
+            await Task.Delay(1000);
+        }
         throw new NotImplementedException("Implement MonitorLoop() - see TODO in comments above");
     }
 
@@ -129,11 +136,11 @@ public class HeartbeatMonitor
     /// <summary>
     /// Stop monitoring all peers.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Cancel the cancellation token
     /// </summary>
     public void Stop()
     {
-        throw new NotImplementedException("Implement Stop() - see TODO in comments above");
+        this._cancellationTokenSource?.Cancel();
     }
 }
