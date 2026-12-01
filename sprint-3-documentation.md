@@ -99,7 +99,8 @@ Peer A                          Peer B
 [Describe how messages flow through the system]
 
 ### Peer Discovery Protocol
-
+When user starts running messenger program, a PeerDiscovery instance is created
+which handles UDP broadcasting/connecting over UDP. ==
 [Describe UDP broadcast format and discovery process]
 
 #### Broadcast Message Format
