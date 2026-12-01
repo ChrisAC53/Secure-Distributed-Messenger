@@ -83,12 +83,26 @@ public class ReconnectionPolicy
     {
         //curr attempt is value of peer.Id or 0 if no attempts have been made previously
         int currAttempt = this._attemptCount.GetOrAdd(peer.Id, 0);
+        //TODO I think this should be updating ? ^ FIX
 
         while(currAttempt < MaxAttempts)
         {
             Console.WriteLine($"Reconnection attempt #{currAttempt + 1} for peer {peer.Id}");
             OnReconnectAttempt?.Invoke(peer.Id, currAttempt);
-            int delay = Math.Min((InitialDelayMs * (1 << (currAttempt)), MaxDelayMs)); //TODO check? also syntax?
+            int delay = Math.Min((InitialDelayMs * (1 << (currAttempt))), MaxDelayMs); //TODO check?
+            
+            //If successfully reconnected
+            //TODO any reason this'll await forever? - FIX
+            if (await _client.ConnectAsync(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
+            {
+                //TODO
+            } else
+            {
+                Console.WriteLine($"Reconnection attempt for peer {peer.Id} failed");
+                OnReconnectFailed?.Invoke(peer.Id);
+                //TODO await for delay
+            }
+            
             //TODO
         }
         throw new NotImplementedException("Implement TryReconnect() - see TODO in comments above");
