@@ -65,6 +65,7 @@ public class ReconnectionPolicy
     ///    c. Invoke OnReconnectAttempt event with peerId and attempt number
     ///    d. Calculate delay using exponential backoff:
     ///       delay = min(InitialDelayMs * 2^(attempt-1), MaxDelayMs)
+    ///TODO isn't this wrong ^?
     ///       Hint: Use Math.Min and bit shifting (1 << (attempt-1)) or Math.Pow
     ///    e. Try to connect using _client.ConnectAsync(peer.Address, peer.Port)
     ///    f. If successful:
@@ -80,7 +81,16 @@ public class ReconnectionPolicy
     /// </summary>
     public async Task<bool> TryReconnect(Peer peer)
     {
+        //curr attempt is value of peer.Id or 0 if no attempts have been made previously
+        int currAttempt = this._attemptCount.GetOrAdd(peer.Id, 0);
 
+        while(currAttempt < MaxAttempts)
+        {
+            Console.WriteLine($"Reconnection attempt #{currAttempt + 1} for peer {peer.Id}");
+            OnReconnectAttempt?.Invoke(peer.Id, currAttempt);
+            int delay = Math.Min((InitialDelayMs * (1 << (currAttempt)), MaxDelayMs)); //TODO check? also syntax?
+            //TODO
+        }
         throw new NotImplementedException("Implement TryReconnect() - see TODO in comments above");
     }
 
@@ -106,7 +116,7 @@ public class ReconnectionPolicy
     /// </summary>
     public int GetAttemptCount(string peerId)
     {
-        
+
         throw new NotImplementedException("Implement GetAttemptCount() - see TODO in comments above");
     }
 }
