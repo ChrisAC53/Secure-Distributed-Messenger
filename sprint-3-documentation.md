@@ -4,7 +4,7 @@
 **Team Name:** The Bigs D0G5
 
 **Team Members:**
-- Chris Carmichael - Console UI, PeerDiscovery, Heartbeat Monitor
+- Chris Carmichael - Console UI, PeerDiscovery, Heartbeat Monitor, ReconnectionPolicy
 - Matthew Cornell - Refactoring client/server model to P2P[Role/Responsibilities]
 - Logan Penza - [Role/Responsibilities]
 
@@ -100,12 +100,16 @@ Peer A                          Peer B
 
 ### Peer Discovery Protocol
 When user starts running messenger program, a PeerDiscovery instance is created
-which handles UDP broadcasting/connecting over UDP. ==
+which handles discovering peers through broadcasting/connecting over UDP and is
+started when user input's '\listen' command (i.e. starts the server). Every 5
+seconds, a 'PeerDiscovery' message is broadcasted to all hosts on the local
+network. If a user recieves a discovery message over the UDP client and doesn't
+already know the peer, the OnPeerDiscovered event is invoked ==
 [Describe UDP broadcast format and discovery process]
 
 #### Broadcast Message Format
 ```
-[Format of discovery broadcast]
+"PEER:peerId:port"
 ```
 
 #### Discovery Process

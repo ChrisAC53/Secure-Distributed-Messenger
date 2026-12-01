@@ -103,7 +103,7 @@ class Program
         //PeerDiscovery Events:
         _peerDiscovery!.OnPeerDiscovered += peer =>
         {
-            _heartbeatMonitor?.StartMonitoring(peer.Id);
+            _heartbeatMonitor?.StartMonitoring(peer.Id); //TODO this should only occur if we actually want to connect?
             //TODO
         };
         _peerDiscovery!.OnPeerLost += peer =>
