@@ -1,4 +1,4 @@
-// Chris Carmichael
+// Chris Carmichael 
 // CSCI 251 - Secure Distributed Messenger
 //
 // SPRINT 1: Threading & Basic Networking
@@ -24,6 +24,7 @@
 // You can always refactor to use MessageQueue later if needed.
 //
 
+//TODO delete
 using System.Collections.Concurrent;
 
 namespace SecureMessenger.Core;

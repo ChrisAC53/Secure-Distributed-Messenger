@@ -62,39 +62,38 @@ public class HeartbeatMonitor
     /// Start monitoring a specific peer.
     /// Call this when a peer connects.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Record current time as the peer's last heartbeat
     /// </summary>
     public void StartMonitoring(string peerId)
     {
-        throw new NotImplementedException("Implement StartMonitoring() - see TODO in comments above");
+        this._lastHeartbeat.TryAdd(peerId, DateTime.Now);
     }
 
     /// <summary>
     /// Record that a heartbeat was received from a peer.
     /// Call this when you receive a heartbeat message.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Update the peer's last heartbeat time to now
     /// 2. Invoke OnHeartbeatReceived event
     /// </summary>
     public void RecordHeartbeat(string peerId)
     {
-        throw new NotImplementedException("Implement RecordHeartbeat() - see TODO in comments above");
+        this._lastHeartbeat[peerId] = DateTime.Now;
+        OnHeartbeatReceived?.Invoke(peerId);
     }
 
     /// <summary>
     /// Stop monitoring a peer.
     /// Call this when a peer disconnects normally.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Remove the peer from _lastHeartbeat dictionary
     /// </summary>
     public void StopMonitoring(string peerId)
     {
-        this._lastHeartbeat.Remove(peerId);
-        _lastHeartbeat.Rem
-        throw new NotImplementedException("Implement StopMonitoring() - see TODO in comments above");
+        this._lastHeartbeat.Remove(peerId, out _);
     }
 
     /// <summary>
@@ -115,6 +114,15 @@ public class HeartbeatMonitor
     {
         while (!_cancellationTokenSource!.IsCancellationRequested)
         {
+            var currTime = DateTime.Now;
+            foreach(KeyValuePair<String, DateTime> pair in _lastHeartbeat)
+            {
+                if((currTime - pair.Value) > _timeout)
+                {
+                    //TODO
+                }
+                //TODO
+            }
             //TODO
 
             await Task.Delay(1000);
@@ -125,14 +133,19 @@ public class HeartbeatMonitor
     /// <summary>
     /// Check if a peer is still alive (received heartbeat recently).
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Try to get the peer's last heartbeat time
     /// 2. If found, return true if (now - lastSeen) < _timeout
     /// 3. If not found, return false
     /// </summary>
     public bool IsAlive(string peerId)
     {
-        throw new NotImplementedException("Implement IsAlive() - see TODO in comments above");
+        DateTime lastseen;
+        if (this._lastHeartbeat.TryGetValue(peerId, out lastseen))
+        {
+            return ((DateTime.Now - lastseen) < this._timeout);
+        }
+        return false;
     }
 
     /// <summary>

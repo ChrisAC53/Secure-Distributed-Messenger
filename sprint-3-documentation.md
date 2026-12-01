@@ -5,7 +5,7 @@
 
 **Team Members:**
 - Chris Carmichael - Console UI, PeerDiscovery, Heartbeat Monitor
-- Matthew Cornell - [Role/Responsibilities]
+- Matthew Cornell - Refactoring client/server model to P2P[Role/Responsibilities]
 - Logan Penza - [Role/Responsibilities]
 
 **Date:** [Submission Date]

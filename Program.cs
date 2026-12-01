@@ -57,8 +57,8 @@ class Program
     private static ConsoleUI _ui = new();
 
     // Sprint 3 additions:
-    private static PeerDiscovery? _peerDiscovery = new(); //TODO why is this nullable?
-    private static HeartbeatMonitor? _heartbeatMonitor = new();
+    private static PeerDiscovery _peerDiscovery = new();
+    private static HeartbeatMonitor _heartbeatMonitor = new();
 
     static async Task Main(string[] args)
     {
