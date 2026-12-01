@@ -99,7 +99,7 @@ public class HeartbeatMonitor
     /// <summary>
     /// Main monitoring loop - checks for timed out connections.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Loop while cancellation not requested:
     ///    a. Get current time
     ///    b. Iterate through all entries in _lastHeartbeat
@@ -119,13 +119,12 @@ public class HeartbeatMonitor
             {
                 if((currTime - pair.Value) > _timeout)
                 {
-                    //TODO
+                    Console.WriteLine($"Peer: {pair.Key} timed out at {currTime}"); //TODO log timeout message?
+                    OnConnectionFailed?.Invoke(pair.Key);
+                    StopMonitoring(pair.Key);
                 }
-                //TODO
             }
-            //TODO
-
-            await Task.Delay(1000);
+            await Task.Delay(1000); //TODO I assume delay here, not in foreach?
         }
         throw new NotImplementedException("Implement MonitorLoop() - see TODO in comments above");
     }
