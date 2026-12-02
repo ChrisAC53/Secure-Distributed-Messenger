@@ -43,7 +43,7 @@ public class HeartbeatMonitor
     /// The interval at which heartbeats should be sent.
     /// Use this when implementing heartbeat sending in your main program.
     /// </summary>
-    public TimeSpan HeartbeatInterval => _heartbeatInterval;
+    public TimeSpan HeartbeatInterval => _heartbeatInterval; //TODO ?
 
     /// <summary>
     /// Start the heartbeat monitoring loop.
@@ -126,7 +126,6 @@ public class HeartbeatMonitor
             }
             await Task.Delay(1000); //TODO I assume delay here, not in foreach?
         }
-        throw new NotImplementedException("Implement MonitorLoop() - see TODO in comments above");
     }
 
     /// <summary>

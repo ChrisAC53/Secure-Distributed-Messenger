@@ -101,18 +101,26 @@ class Program
         };
 
         //PeerDiscovery Events:
-        _peerDiscovery!.OnPeerDiscovered += peer =>
+        _peerDiscovery.OnPeerDiscovered += peer =>
         {
             _heartbeatMonitor?.StartMonitoring(peer.Id); //TODO this should only occur if we actually want to connect?
             //TODO
         };
-        _peerDiscovery!.OnPeerLost += peer =>
+        _peerDiscovery.OnPeerLost += peer =>
         {
             _heartbeatMonitor?.StopMonitoring(peer.Id);
             //TODO
         };
-        //TODO need to subscribe to PeerDiscovery Events
-        //TODO I think when peerdiscovery finds new peer, we make new heartbeat monitor for each peer?
+        //HeartbeatMonitor Events:
+        _heartbeatMonitor.OnConnectionFailed += peerId =>
+        {
+            //TODO
+        };
+        _heartbeatMonitor.OnHeartbeatReceived += peerId =>
+        {
+            //TODO peer
+            //TODO
+        };
 
 
 
