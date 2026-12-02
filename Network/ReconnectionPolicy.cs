@@ -57,15 +57,15 @@ public class ReconnectionPolicy
     /// <summary>
     /// Attempt to reconnect to a peer with exponential backoff.
     ///
-    /// TODO: Implement the following:
-    /// 1. Get current attempt count for this peer (default 0)
-    /// 2. Loop while attempt < MaxAttempts:
+    /// TODO: Implement the following: - awaiting
+    /// 1. Get current attempt count for this peer (default 1)
+    /// 2. Loop while attempt <= MaxAttempts:
     ///    a. Increment attempt count and store in _attemptCount
     ///    b. Log reconnection attempt
     ///    c. Invoke OnReconnectAttempt event with peerId and attempt number
     ///    d. Calculate delay using exponential backoff:
     ///       delay = min(InitialDelayMs * 2^(attempt-1), MaxDelayMs)
-    ///TODO isn't this wrong ^?
+    ///
     ///       Hint: Use Math.Min and bit shifting (1 << (attempt-1)) or Math.Pow
     ///    e. Try to connect using _client.ConnectAsync(peer.Address, peer.Port)
     ///    f. If successful:
@@ -82,55 +82,56 @@ public class ReconnectionPolicy
     public async Task<bool> TryReconnect(Peer peer)
     {
         //curr attempt is value of peer.Id or 0 if no attempts have been made previously
-        int currAttempt = this._attemptCount.GetOrAdd(peer.Id, 0);
-        //TODO I think this should be updating ? ^ FIX
+        int currAttempt = this._attemptCount.AddOrUpdate(peer.Id, 1, (_, value) => value + 1);
 
-        while(currAttempt < MaxAttempts)
+        while(currAttempt <= MaxAttempts)
         {
-            Console.WriteLine($"Reconnection attempt #{currAttempt + 1} for peer {peer.Id}");
+            Console.WriteLine($"Reconnection attempt #{currAttempt} for peer {peer.Id}");
             OnReconnectAttempt?.Invoke(peer.Id, currAttempt);
-            int delay = Math.Min((InitialDelayMs * (1 << (currAttempt))), MaxDelayMs); //TODO check?
+            int delay = Math.Min((InitialDelayMs * (1 << (currAttempt - 1))), MaxDelayMs);
             
             //If successfully reconnected
             //TODO any reason this'll await forever? - FIX
             if (await _client.ConnectAsync(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
             {
-                //TODO
+                Console.WriteLine($"Successfully reconnect to {peer.Id}");
+                ResetAttempts(peer.Id);
+                OnReconnectSuccess?.Invoke(peer.Id);
+                return true;
             } else
             {
                 Console.WriteLine($"Reconnection attempt for peer {peer.Id} failed");
                 OnReconnectFailed?.Invoke(peer.Id);
-                //TODO await for delay
-            }
-            
-            //TODO
+                await Task.Delay(delay);
+            }   
         }
-        throw new NotImplementedException("Implement TryReconnect() - see TODO in comments above");
+        Console.WriteLine($"Max reconnection attempts met for {peer.Id}, reconnection failed");
+        OnReconnectFailed?.Invoke(peer.Id);
+        return false;
     }
 
     /// <summary>
     /// Reset attempt count for a peer.
     /// Call this after a successful connection.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Remove the peer's entry from _attemptCount using TryRemove
     /// </summary>
     public void ResetAttempts(string peerId)
     {
-
-        throw new NotImplementedException("Implement ResetAttempts() - see TODO in comments above");
+        this._attemptCount.TryRemove(peerId, out _);
     }
 
     /// <summary>
     /// Get current attempt count for a peer.
     ///
-    /// TODO: Implement the following:
+    /// TODO: test
     /// 1. Try to get value from _attemptCount using TryGetValue
     /// 2. Return the count, or 0 if not found
     /// </summary>
     public int GetAttemptCount(string peerId)
     {
-
-        throw new NotImplementedException("Implement GetAttemptCount() - see TODO in comments above");
+        int value; //TODO I don't think this method is used literally anywhere??
+        return this._attemptCount.TryGetValue(peerId, out value) ? value : 0;
     }
 }
