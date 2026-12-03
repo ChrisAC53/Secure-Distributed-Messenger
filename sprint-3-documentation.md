@@ -121,7 +121,7 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 [Describe heartbeat mechanism]
 
 - **Interval:** Sends heartbeats every 5 seconds
-- **Timeout:** A peer is considered 'timedout' if 15 seconds have elapsed without ==
+- **Timeout:** A peer is considered 'timedout' if 15 seconds have elapsed without recieving a heartbeat
 - **Action on timeout:** [e.g., mark as disconnected, attempt reconnect]
 
 ---
@@ -145,11 +145,12 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 [Describe how connection failures are detected]
 
 ### Automatic Reconnection
+TODO ==
 [Describe your reconnection strategy]
 
-- **Initial delay:** [e.g., 1 second]
-- **Backoff strategy:** [e.g., exponential, max 30 seconds]
-- **Max attempts:** [e.g., 5]
+- **Initial delay:** Delay between reconnection attempts begins at 1 second
+- **Backoff strategy:** Each attempt at reconnection doubles the delay seconds up to 30 seconds
+- **Max attempts:** A node will attempt to reconnect with a peer up to 5 times before giving up and invoking the OnReconnectAWOL event
 
 ### Graceful Degradation
 [Describe how the system behaves when peers are unavailable]

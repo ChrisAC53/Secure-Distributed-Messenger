@@ -48,6 +48,8 @@ public class ReconnectionPolicy
     public event Action<string, int>? OnReconnectAttempt;   // peerId, attemptNumber
     public event Action<string>? OnReconnectSuccess;
     public event Action<string>? OnReconnectFailed;
+    public event Action<string>? OnReconnectAWOL; //TODO name?
+    //TODO event handling for these bitches ^
 
     public ReconnectionPolicy(Server server)
     {
@@ -105,7 +107,7 @@ public class ReconnectionPolicy
             }   
         }
         Console.WriteLine($"Max reconnection attempts met for {peer.Id}, reconnection failed");
-        OnReconnectFailed?.Invoke(peer.Id);
+        OnReconnectAWOL?.Invoke(peer.Id);
         return false;
     }
 
