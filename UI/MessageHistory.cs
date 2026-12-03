@@ -5,7 +5,9 @@
 // Due: Week 14 | Work on: Weeks 11-13
 
 using System.Text.Json;
+using System.Text;
 using System.IO;
+
 using SecureMessenger.Core;
 using SecureMessenger.Security;
 
@@ -29,15 +31,15 @@ public class MessageHistory
     private readonly ConsoleUI _ui;
 
     private readonly string _historyFile;
-    private readonly List<Message> _messages = new();
+    private List<Message> _messages = new();
     private readonly object _lock = new();
 
     private readonly string _keyFile;
-    private readonly byte[] _key;
-    private readonly AesEncryption _aes;
+    private byte[] _key;
+    private AesEncryption _aes;
 
-    private readonly string _masterKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
-    private readonly AesEncryption _masterAes = new(_masterKey);
+    private readonly static string _masterKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    private readonly AesEncryption _masterAes = new(Encoding.UTF8.GetBytes(_masterKey));
 
     /// <summary>
     /// Create a MessageHistory with optional custom file path.
@@ -93,9 +95,9 @@ public class MessageHistory
     {
         try {
             if (File.Exists(_keyFile) && File.Exists(_historyFile)) {
-                _key = _masterAes.Decrypt(File.ReadAllText(_keyFile));
+                _key = Encoding.UTF8.GetBytes(_masterAes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_keyFile))));
                 _aes = new(_key);
-                _messages = JsonSerializer.Deserialize<List<Message>>(_aes.Decrypt(File.ReadAllText(_historyFile)));
+                _messages = JsonSerializer.Deserialize<List<Message>>(_aes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_historyFile))));
             } else if (File.Exists(_historyFile)) {
                 throw new InvalidDataException($"MessageHistory session key file missing: `{_keyFile}`. Refusing to continue to avoid data loss.");
             }
@@ -123,12 +125,12 @@ public class MessageHistory
     /// </summary>
     private void PersistToFile()
     {
-        string msgCipherJson = _aes.Encrypt(JsonSerializer.Serialize(_messages));
-        string cipherKey = _masterAes.Encrypt(_key);
+        string msgCipherJson = Encoding.UTF8.GetString(_aes.Encrypt(JsonSerializer.Serialize(_messages)));
+        string cipherKey = Encoding.UTF8.GetString(_masterAes.Encrypt(Encoding.UTF8.GetString(_key)));
 
         try {
             File.WriteAllText(_historyFile, msgCipherJson);
-            File.WriteAllText(session_key, cipherKey);
+            File.WriteAllText(_keyFile, cipherKey);
         } catch {
             _ui.WriteColoredLine("Failed to save message history. Message history state may be invalid.");
         }
@@ -147,11 +149,12 @@ public class MessageHistory
     /// </summary>
     public IEnumerable<Message> GetHistory(int? limit = null)
     {
+        IEnumerable<Message> longList;
         lock (_lock) {
-            var longList = _messages.OrderByDescending(msg => msg.Timestamp);
+            longList = _messages.OrderByDescending(msg => msg.Timestamp);
         }
         if (limit != null) {
-            return longList.Take(limit).ToList();
+            return longList.Take((int)limit).ToList();
         } else {
             return longList.ToList();
         }
