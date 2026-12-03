@@ -39,7 +39,7 @@ namespace SecureMessenger.Network;
 public class ReconnectionPolicy
 {
     private readonly ConcurrentDictionary<string, int> _attemptCount = new();
-    private readonly Client _client;
+    private readonly Server _server;
 
     private const int MaxAttempts = 5;
     private const int InitialDelayMs = 1000;
@@ -49,15 +49,15 @@ public class ReconnectionPolicy
     public event Action<string>? OnReconnectSuccess;
     public event Action<string>? OnReconnectFailed;
 
-    public ReconnectionPolicy(Client client)
+    public ReconnectionPolicy(Server server)
     {
-        _client = client;
+        _server = server;
     }
 
     /// <summary>
     /// Attempt to reconnect to a peer with exponential backoff.
     ///
-    /// TODO: Implement the following: - awaiting
+    /// TODO: test
     /// 1. Get current attempt count for this peer (default 1)
     /// 2. Loop while attempt <= MaxAttempts:
     ///    a. Increment attempt count and store in _attemptCount
@@ -91,8 +91,7 @@ public class ReconnectionPolicy
             int delay = Math.Min((InitialDelayMs * (1 << (currAttempt - 1))), MaxDelayMs);
             
             //If successfully reconnected
-            //TODO any reason this'll await forever? - FIX
-            if (await _client.ConnectAsync(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
+            if (await _server.ConnectAsync(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
             {
                 Console.WriteLine($"Successfully reconnect to {peer.Id}");
                 ResetAttempts(peer.Id);

@@ -120,8 +120,8 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 ### Heartbeat Protocol
 [Describe heartbeat mechanism]
 
-- **Interval:** [e.g., 5 seconds]
-- **Timeout:** [e.g., 15 seconds]
+- **Interval:** Sends heartbeats every 5 seconds
+- **Timeout:** A peer is considered 'timedout' if 15 seconds have elapsed without ==
 - **Action on timeout:** [e.g., mark as disconnected, attempt reconnect]
 
 ---
