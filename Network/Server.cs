@@ -49,6 +49,8 @@ public class Server
     public event Action<Peer>? OnClientDisconnected;
     public event Action<Message>? OnMessageReceived;
 
+    // TODO: add reconnection policy here
+
     public int Port { get; private set; }
     public bool IsListening { get; private set; }
 
@@ -66,6 +68,8 @@ public class Server
     /// </summary>
     public void Start(int port)
     {
+        // TODO: start the reconnection policy, heartbeat monitor, and peer discovery (if used)
+        // start heartbeat loop
         Port = port;
         _cancellationTokenSource = new CancellationTokenSource();
         _listener = new TcpListener(IPAddress.Any, port);
@@ -142,6 +146,8 @@ public class Server
     /// </summary>
     private async Task ReceiveFromClientAsync(TcpClient client, string endpoint)
     {
+        // TODO: delete/move this method's contents to Peer, with maybe an event
+        // handler to call DisconnectClient
         NetworkStream clientStream = client.GetStream();
 
         try
@@ -214,6 +220,16 @@ public class Server
     }
 
     /// <summary>
+    /// Connect to an endpoint, create a peer, and add it to the peer list.
+    ///
+    /// This should also invoke the OnClientConnected event so the client is made aware.
+    /// </summary>
+    public async Task Connect(string host, int port)
+    {
+        // TODO: take this from
+    }
+
+    /// <summary>
     /// Send a message to all connected clients (broadcast).
     ///
     /// TODO: test
@@ -229,6 +245,9 @@ public class Server
     /// </summary>
     public void Broadcast(Message message)
     {
+        // TODO: we probably need this for heartbeats and room changes, but it
+        // should be as simple as just iterating through our list
+        // TODO: do we need encryption on those messages?
         var msgJson = JsonSerializer.Serialize(message);
         var bytes = Encoding.UTF8.GetBytes(msgJson);
         var lenBytes = BitConverter.GetBytes(bytes.Length);

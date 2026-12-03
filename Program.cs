@@ -57,7 +57,9 @@ class Program
     private static ConsoleUI _ui = new();
 
     // Sprint 3 additions:
+    // TODO: assess if peer discovery should be owned by the server
     private static PeerDiscovery _peerDiscovery = new();
+    // TODO: move heartbeat monitor to the server
     private static HeartbeatMonitor _heartbeatMonitor = new();
 
     static async Task Main(string[] args)

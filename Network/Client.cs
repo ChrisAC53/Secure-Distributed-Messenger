@@ -98,7 +98,7 @@ public class Client
         peer.Stream = _client.GetStream(); //TODO this & line 102 feel very redundant? I feel like I'm missing something
         //TODO key exchange should happen here
         //TODO perhaps we make key exchange async?
-		
+
 		_rsaEncryption = new RsaEncryption(); //Create RSA keypair
 
         _stream = _client.GetStream();
@@ -423,18 +423,18 @@ public class Client
     {
         if (String.IsNullOrEmpty(message.TargetPeerId))
             return false;
-		//if message's target is a room
-		if(message.TargetPeerId![0] == '#')
-		{
-		    return _roomMembers.ContainsKey(message.TargetPeerId);
-		}
-		else if (message.TargetPeerId == this.Username)
-		{
-		    if (message.Type == MessageType.Text)
-			{
-    		    byte[]? sessionKey;
-    			if (_sessionKeys.TryGetValue(message.Sender, out sessionKey))
-    			{
+        //if message's target is a room
+        if (message.TargetPeerId![0] == '#')
+        {
+            return _roomMembers.ContainsKey(message.TargetPeerId);
+        }
+        else if (message.TargetPeerId == this.Username)
+        {
+            if (message.Type == MessageType.Text)
+            {
+                byte[]? sessionKey;
+                if (_sessionKeys.TryGetValue(message.Sender, out sessionKey))
+                {
                     try
                     {
                         message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent!);
@@ -443,21 +443,45 @@ public class Client
                     {
                         Console.WriteLine($"Failed to decrypt message: {e}");
                     }
-    			}
-			}
-			return true;
-		}
-		else
-		{
-		    return false;
-		}
+                }
+            }
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Handle incoming messages.
+    ///
+    /// This method is meant to be called in an event handler. See the comment
+    /// in the body for more details.
+    /// </summary>
+    public void HandleIncomingMessage(Peer peer, Message message)
+    {
+        // TODO: implement a request handler
+        // - For a Heartbeat message, no work needs to be done (handled by the Server)
+        // - For a KeyExchange, there are two cases:
+        //   - If the connection was LocallyInitialized, the message should have
+        //     an encrypted session key, and we should move on to peer discovery
+        //   - If it wasn't, then we should generate and encrypt a session key,
+        //     then immediately send a peer discovery message after
+        // - For a PeerDiscovery message, we should:
+        //   - Validate its signature and decrypt it
+        //   - Invoke an event to notify the server that we have new endpoints
+        //   - Try to use the username and user ID to insert into our map
+        //     - It's at this point that we determine which connection to keep
+        //       if we have a conflict
+        //     - If the existing connection has 
     }
 
     /// <summary>
     /// Disconnect from the server.
     ///
     ///
-    /// 1. Cancel the cancellation token
+    /// 1. Cancel the cancellation toke n
     /// 2. Close the stream
     /// 3. Close the client
     /// </summary>

@@ -75,6 +75,16 @@ public class Peer
     public int ReconnectAttempts { get; set; }
     public DateTime? LastReconnectAttempt { get; set; }
 
+    // Callback for when messages are received, without any processing or filtering
+    public event Action<Peer, Message>? OnMessageReceived;
+    // Callback for when a peer disconnects
+    // There's no need for one when we connect, since we should simply run events
+    // when we connect.
+    public event Action<Peer>? OnDisconnect;
+
+    // whether or not we initiated the peer connection
+    public bool LocallyInitiated { get; set; }
+
     public override string ToString()
     {
         var status = IsConnected ? "Connected" : "Disconnected";
@@ -92,5 +102,28 @@ public class Peer
         try { Writer?.Dispose(); } catch { }
         try { Stream?.Dispose(); } catch { }
         try { Client?.Dispose(); } catch { }
+    }
+
+    /// <summary>
+    /// Send the peer a raw message.
+    ///
+    /// This doesn't handle any encryption or room broadcast, it just sends the
+    /// message (with JSON encoding and framing) over the stream.
+    /// </summary>
+    public async Task Send(Message message)
+    {
+
+    }
+
+    /// <summary>
+    /// Listen for messages.
+    ///
+    /// This task should run a loop that listens for framed messages, decodes
+    /// the JSON, and invokes `OnMessageReceived`. If the stream disconnects,
+    /// this should invoke `OnDisconnect` and exit.
+    /// </summary>
+    public async Task ReceiveAsync(CancellationToken token)
+    {
+
     }
 }
