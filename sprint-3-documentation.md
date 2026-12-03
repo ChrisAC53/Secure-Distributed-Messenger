@@ -75,7 +75,7 @@ TODO
 
 | Component | Responsibility |
 |-----------|----------------|
-| | |
+| Program | TODO |
 | | |
 | | |
 
@@ -145,7 +145,8 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 [Describe how connection failures are detected]
 
 ### Automatic Reconnection
-TODO ==
+When HeartbeatMonitor detects that a peer has timed out, it invokes the OnConnectionFailed 
+event, which then TODO ==
 [Describe your reconnection strategy]
 
 - **Initial delay:** Delay between reconnection attempts begins at 1 second
@@ -243,6 +244,7 @@ TODO ==
 | Issue | Description | Severity | Workaround |
 |-------|-------------|----------|------------|
 | | | | |
+TODO == [random id could potentially conflict]
 
 ---
 
