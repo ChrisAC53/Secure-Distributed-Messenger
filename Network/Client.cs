@@ -42,8 +42,9 @@ namespace SecureMessenger.Network;
 /// </summary>
 public class Client
 {
-    private TcpClient? _client;
-    private NetworkStream? _stream;
+    // TODO: delete once more confident in refactor
+    // private TcpClient? _client;
+    // private NetworkStream? _stream;
     private CancellationTokenSource? _cancellationTokenSource;
 	private RsaEncryption? _rsaEncryption;
     public string Username { get; set; } = "User";
@@ -51,64 +52,16 @@ public class Client
 	private Dictionary<string, byte[]> _sessionKeys = new();
 	private Dictionary<string, HashSet<string>> _roomMembers = new();
 
-    private string _serverEndpoint = "";
-
     public event Action<Peer>? OnConnected;
     public event Action<Peer>? OnDisconnected;
     public event Action<Message>? OnMessageReceived;
 
-    public bool IsConnected => _client?.Connected ?? false;
     public bool HasTarget => _target is not null;
     public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
 
-	public Client() //TODO CHANGE/DELETE
-	{
-	    OnMessageReceived += handleKeyExchange;
-	}
-
-    /// <summary>
-    /// Connect to a server at the specified address and port.
-    ///
-    /// TODO: Implement Sprint 3
-    /// 1. Create a new CancellationTokenSource
-    /// 2. Create a new TcpClient
-    /// 3. Connect asynchronously using await _client.ConnectAsync(host, port)
-    /// 4. Get the NetworkStream from the client
-    /// 5. Store the endpoint string (e.g., "192.168.1.5:5000")
-    /// 6. Invoke OnConnected event
-    /// 7. Start ReceiveAsync on a background Task
-    /// 8. Return true on success
-    /// 9. Catch exceptions, log error, and return false
-    ///
-    /// Sprint 3: This will be enhanced to create a Peer object and
-    /// register it with the connection manager for reconnection support.
-    /// </summary>
-    public async Task<bool> ConnectAsync(string host, int port)
+    public Client() //TODO CHANGE/DELETE
     {
-        _cancellationTokenSource = new();
-        _client = new();
-        try { await _client.ConnectAsync(host, port); }
-        catch (SocketException e)
-        {
-            Console.WriteLine(e.Message);
-            return false;
-        }
-        var peer = new Peer();
-        peer.Client = _client;
-        peer.Stream = _client.GetStream(); //TODO this & line 102 feel very redundant? I feel like I'm missing something
-        //TODO key exchange should happen here
-        //TODO perhaps we make key exchange async?
-
-		_rsaEncryption = new RsaEncryption(); //Create RSA keypair
-
-        _stream = _client.GetStream();
-
-        _serverEndpoint = _client.Client.RemoteEndPoint!.ToString()!;
-
-
-        OnConnected?.Invoke(peer);
-        _ = Task.Run(() => ReceiveAsync());
-        return true;
+        OnMessageReceived += handleKeyExchange;
     }
 
     /// <summary>
@@ -134,63 +87,64 @@ public class Client
     /// Sprint 3: Will be enhanced to update Peer.LastSeen and
     /// trigger reconnection attempts on unexpected disconnect.
     /// </summary>
-    private async Task ReceiveAsync()
-    {
-        if (_stream is null)
-            throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
-        if (_serverEndpoint is null)
-            throw new InvalidOperationException("Cannot have null endpoint before calling `ReceiveAsync()`");
-
-        const int bufLen = 1024;
-        try
-        {
-            while (IsConnected)
-            {
-                var lengthBuf = new byte[4];
-                for (int lenBytesRead = 0; lenBytesRead < 4;)
-                {
-                    int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, _cancellationTokenSource!.Token);
-                    if (numRead == 0)
-                        throw new OperationCanceledException();
-
-                    lenBytesRead += numRead;
-                }
-                int length = BitConverter.ToInt32(lengthBuf);
-                if (length <= 0 || 1_000_000 <= length)
-                    throw new InvalidDataException("Length of received message invalid: " + length);
-
-                var msgBuf = new byte[bufLen];
-                StringBuilder msg = new();
-                for (int totalReceived = 0, received = 0; totalReceived < length; totalReceived += received)
-                {
-                    received = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalReceived), _cancellationTokenSource!.Token);
-                    if (received > bufLen)
-                        throw new IOException("Received more bytes than expected");
-                    if (received == 0)
-                        break;
-
-                    msg.Append(Encoding.UTF8.GetString(msgBuf, 0, received));
-                }
-
-                var msgStr = msg.ToString().TrimEnd('\0');
-                Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
-                if (jsonMsg is null)
-                    throw new InvalidDataException("Malformed received message: " + msgStr);
-                if (_rsaEncryption!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
-                    OnMessageReceived?.Invoke(jsonMsg);
-            }
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception e)
-        {
-            Console.WriteLine(e.Message);
-        }
-        finally
-        {
-            OnDisconnected?.Invoke(_serverEndpoint);
-            this.Disconnect();
-        }
-    }
+// TODO: remove when confident in Peer
+//     private async Task ReceiveAsync()
+//     {
+//         if (_stream is null)
+//             throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
+//         if (_serverEndpoint is null)
+//             throw new InvalidOperationException("Cannot have null endpoint before calling `ReceiveAsync()`");
+//
+//         const int bufLen = 1024;
+//         try
+//         {
+//             while (IsConnected)
+//             {
+//                 var lengthBuf = new byte[4];
+//                 for (int lenBytesRead = 0; lenBytesRead < 4;)
+//                 {
+//                     int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, _cancellationTokenSource!.Token);
+//                     if (numRead == 0)
+//                         throw new OperationCanceledException();
+//
+//                     lenBytesRead += numRead;
+//                 }
+//                 int length = BitConverter.ToInt32(lengthBuf);
+//                 if (length <= 0 || 1_000_000 <= length)
+//                     throw new InvalidDataException("Length of received message invalid: " + length);
+//
+//                 var msgBuf = new byte[bufLen];
+//                 StringBuilder msg = new();
+//                 for (int totalReceived = 0, received = 0; totalReceived < length; totalReceived += received)
+//                 {
+//                     received = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalReceived), _cancellationTokenSource!.Token);
+//                     if (received > bufLen)
+//                         throw new IOException("Received more bytes than expected");
+//                     if (received == 0)
+//                         break;
+//
+//                     msg.Append(Encoding.UTF8.GetString(msgBuf, 0, received));
+//                 }
+//
+//                 var msgStr = msg.ToString().TrimEnd('\0');
+//                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
+//                 if (jsonMsg is null)
+//                     throw new InvalidDataException("Malformed received message: " + msgStr);
+//                 if (_rsaEncryption!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
+//                     OnMessageReceived?.Invoke(jsonMsg);
+//             }
+//         }
+//         catch (OperationCanceledException) { }
+//         catch (Exception e)
+//         {
+//             Console.WriteLine(e.Message);
+//         }
+//         finally
+//         {
+//             OnDisconnected?.Invoke(_serverEndpoint);
+//             this.Disconnect();
+//         }
+//     }
 
     /// <summary>
     /// Send a message to the server.
@@ -209,11 +163,6 @@ public class Client
     /// </summary>
     public void Send(Message message)
     {
-        if (_stream is null)
-            throw new InvalidOperationException("Cannot have null input stream before sending message");
-        if (!IsConnected)
-            throw new InvalidOperationException("Client can not send message while disconnected");
-
         if (String.IsNullOrEmpty(message.Sender))
             message.Sender = this.Username;
         message.TargetPeerId ??= this._target;
@@ -250,23 +199,9 @@ public class Client
             message.Content = string.Empty;
         }
 
-		this._rsaEncryption!.Signer.SignMessage(message);
+        this._rsaEncryption!.Signer.SignMessage(message);
 
-        var json_msg = JsonSerializer.Serialize(message);
-        var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
-        var len = bytes_msg.Length;
-        var bytes_len = BitConverter.GetBytes(len);
-
-        try
-        {
-            _stream.Write(bytes_len, 0, 4);
-            _stream.Write(bytes_msg, 0, len);
-        }
-        catch (IOException)
-        {
-            OnDisconnected?.Invoke(_serverEndpoint);
-            this.Disconnect();
-        }
+		// TODO: lookup peer by name and send to them
     }
 
     /// <summary>
@@ -474,7 +409,7 @@ public class Client
         //   - Try to use the username and user ID to insert into our map
         //     - It's at this point that we determine which connection to keep
         //       if we have a conflict
-        //     - If the existing connection has 
+        //     - If the existing connection has
     }
 
     /// <summary>
@@ -487,12 +422,13 @@ public class Client
     /// </summary>
     public void Disconnect()
     {
-        if (_cancellationTokenSource is null || _client is null)
-            throw new InvalidOperationException("Cannot disconnect client without TcpClient or cancelation tokens");
-        if (_stream is null)
-            throw new InvalidOperationException("Cannot have null input stream before disconnecting");
-        _cancellationTokenSource.Cancel();
-        _stream.Close();
-        _client.Close();
+        // TODO: do we need this method?
+        // if (_cancellationTokenSource is null || _client is null)
+        //     throw new InvalidOperationException("Cannot disconnect client without TcpClient or cancelation tokens");
+        // if (_stream is null)
+        //     throw new InvalidOperationException("Cannot have null input stream before disconnecting");
+        // _cancellationTokenSource.Cancel();
+        // _stream.Close();
+        // _client.Close();
     }
 }

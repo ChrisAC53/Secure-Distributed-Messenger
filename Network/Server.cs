@@ -216,7 +216,7 @@ public class Server
             _clients.Remove(client);
         }
         client.Client!.Close();
-        OnClientDisconnected?.Invoke(endpoint);
+        OnClientDisconnected?.Invoke(client);
     }
 
     /// <summary>
@@ -224,9 +224,24 @@ public class Server
     ///
     /// This should also invoke the OnClientConnected event so the client is made aware.
     /// </summary>
-    public async Task Connect(string host, int port)
+    public async Task<bool> Connect(string host, int port)
     {
-        // TODO: take this from
+        TcpClient client = new();
+        try { await client.ConnectAsync(host, port); }
+        catch (SocketException e)
+        {
+            Console.WriteLine(e.Message);
+            return false;
+        }
+        var peer = new Peer()
+        {
+            Client = client,
+            Stream = client.GetStream(),
+            LocallyInitiated = true
+        };
+        _ = Task.Run(() => peer.ReceiveAsync());
+        OnClientConnected?.Invoke(peer);
+        return true;
     }
 
     /// <summary>

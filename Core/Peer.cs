@@ -22,6 +22,8 @@
 
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
 
 namespace SecureMessenger.Core;
 
@@ -55,7 +57,7 @@ public class Peer
     public DateTime LastSeen { get; set; } = DateTime.Now;
 
     /// <summary>Whether we currently have an active connection to this peer</summary>
-    public bool IsConnected { get; set; }
+    public bool IsConnected => Client?.Connected ?? false;
 
     // Network connection handles
     public TcpClient? Client { get; set; }
@@ -80,7 +82,9 @@ public class Peer
     // Callback for when a peer disconnects
     // There's no need for one when we connect, since we should simply run events
     // when we connect.
-    public event Action<Peer>? OnDisconnect;
+    public event Action<Peer>? OnDisconnected;
+
+    public CancellationTokenSource TokenSource { get; set;  } = new();
 
     // whether or not we initiated the peer connection
     public bool LocallyInitiated { get; set; }
@@ -97,7 +101,6 @@ public class Peer
     /// </summary>
     public void Dispose()
     {
-        IsConnected = false;
         try { Reader?.Dispose(); } catch { }
         try { Writer?.Dispose(); } catch { }
         try { Stream?.Dispose(); } catch { }
@@ -112,7 +115,20 @@ public class Peer
     /// </summary>
     public async Task Send(Message message)
     {
+        var json_msg = JsonSerializer.Serialize(message);
+        var bytes_msg = Encoding.UTF8.GetBytes(json_msg);
+        var len = bytes_msg.Length;
+        var bytes_len = BitConverter.GetBytes(len);
 
+        try
+        {
+            Stream!.Write(bytes_len, 0, 4);
+            Stream!.Write(bytes_msg, 0, len);
+        }
+        catch (IOException)
+        {
+            OnDisconnected?.Invoke(this);
+        }
     }
 
     /// <summary>
@@ -122,8 +138,55 @@ public class Peer
     /// the JSON, and invokes `OnMessageReceived`. If the stream disconnects,
     /// this should invoke `OnDisconnect` and exit.
     /// </summary>
-    public async Task ReceiveAsync(CancellationToken token)
+    public async Task ReceiveAsync()
     {
+        if (Stream is null)
+            throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
 
+        const int bufLen = 1024;
+        try
+        {
+            while (IsConnected)
+            {
+                var lengthBuf = new byte[4];
+                for (int lenBytesRead = 0; lenBytesRead < 4;)
+                {
+                    int numRead = await Stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, TokenSource!.Token);
+                    if (numRead == 0)
+                        throw new OperationCanceledException();
+
+                    lenBytesRead += numRead;
+                }
+                int length = BitConverter.ToInt32(lengthBuf);
+                if (length <= 0 || 1_000_000 <= length)
+                    throw new InvalidDataException("Length of received message invalid: " + length);
+
+                var msgBuf = new byte[bufLen];
+                StringBuilder msg = new();
+                for (int totalReceived = 0, received = 0; totalReceived < length; totalReceived += received)
+                {
+                    received = await Stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalReceived), TokenSource!.Token);
+                    if (received > bufLen)
+                        throw new IOException("Received more bytes than expected");
+                    if (received == 0)
+                        break;
+
+                    msg.Append(Encoding.UTF8.GetString(msgBuf, 0, received));
+                }
+
+                var msgStr = msg.ToString().TrimEnd('\0');
+                Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
+                OnMessageReceived?.Invoke(this, jsonMsg ?? throw new InvalidDataException("Malformed received message: " + msgStr));
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+        }
+        finally
+        {
+            OnDisconnected?.Invoke(this);
+        }
     }
 }
