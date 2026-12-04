@@ -107,11 +107,10 @@ public class MessageSigner
     /// message's provided public key. If it doesn't match, this function logs
     /// an error and returns false.
     /// </summary>
-    public bool VerifyMessage(Message message)
+    public bool VerifyMessage(Message message, byte[] publicKey)
     {
         return
             message.Signature is not null &&
-            message.PublicKey is not null &&
-            this.VerifyData(message.EncryptedContent ?? [], message.Signature, message.PublicKey);
+            this.VerifyData(message.EncryptedContent ?? [], message.Signature, publicKey);
     }
 }

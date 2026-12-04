@@ -45,23 +45,26 @@ public class Client
     // TODO: delete once more confident in refactor
     // private TcpClient? _client;
     // private NetworkStream? _stream;
-    private CancellationTokenSource? _cancellationTokenSource;
-	private RsaEncryption? _rsaEncryption;
+    private readonly CancellationTokenSource _cancellationTokenSource = new();
+	private readonly RsaEncryption _rsaEncryption = new();
     public string Username { get; set; } = "User";
     private string? _target;
-	private Dictionary<string, byte[]> _sessionKeys = new();
-	private Dictionary<string, HashSet<string>> _roomMembers = new();
+    // private Dictionary<string, byte[]> _sessionKeys = new();
+    private readonly Dictionary<string, Peer> _byIdLookup = [];
+    private readonly Dictionary<string, Peer> _byNameLookup = [];
+    private readonly Dictionary<string, HashSet<string>> _roomMembers = [];
 
-    public event Action<Peer>? OnConnected;
-    public event Action<Peer>? OnDisconnected;
-    public event Action<Message>? OnMessageReceived;
+	// TODO: do we need these in our lifecycle?
+    // public event Action<Peer>? OnConnected;
+    // public event Action<Peer>? OnDisconnected;
+    public event Action<Peer, Message>? OnMessageReceived;
 
     public bool HasTarget => _target is not null;
     public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
 
-    public Client() //TODO CHANGE/DELETE
+    public Client()
     {
-        OnMessageReceived += handleKeyExchange;
+        OnMessageReceived += HandleValidIncomingMessage;
     }
 
     /// <summary>
@@ -232,8 +235,9 @@ public class Client
     {
 		if(name[0] != '#') //If not already prepended with '#', prepend it
 			name = '#' + name;
-		_roomMembers.TryAdd(name, []);
-        beginKeyExchange(name);
+        _roomMembers.TryAdd(name, []);
+        // TODO: figure out broadcasting to rooms
+        // beginKeyExchange(name);
     }
 
     /// <summary>
@@ -265,19 +269,20 @@ public class Client
     /// </summary>
     public bool SetTarget(string target)
     {
+        // TODO: this should check our named members instead of session keys
         // if we're already listening then we don't need to reexchange keys
-        if (this._sessionKeys.ContainsKey(target) || this._roomMembers.ContainsKey(target))
+        if (_byNameLookup.ContainsKey(target) || _roomMembers.ContainsKey(target))
         {
-            this._target = target;
+            _target = target;
             return true;
         }
-		//if target is a room but the user hasn't joined it yet, return false
-		if(target[0] == '#') //Target is room
-			return false;
+        //if target is a room but the user hasn't joined it yet, return false
+        if (target[0] == '#') //Target is room
+            return false;
 
-		this._target = target;
-		beginKeyExchange(target);
-		return true;
+        _target = target;
+        // beginKeyExchange(target);
+        return true;
     }
 
     /// <summary>
@@ -286,16 +291,17 @@ public class Client
     /// This sends a KeyExchange message with a designated target (and of course,
     /// the public key). The rest of the key exchange happens in HandleKeyExchange.
     /// </summary>
-    private void beginKeyExchange(string target)
-    {
-		Message msg = new();
-		//these are set when we send the message
-		//msg.PublicKey = this._keyExchange!.GetPublicKey();
-		//msg.Sender = this.Username;
-		msg.TargetPeerId = target;
-		msg.Type = MessageType.KeyExchange;
-		Send(msg);
-    }
+    // TODO: delete
+    // private void beginKeyExchange(string target)
+    // {
+    //     Message msg = new();
+    //     //these are set when we send the message
+    //     //msg.PublicKey = this._keyExchange!.GetPublicKey();
+    //     //msg.Sender = this.Username;
+    //     msg.TargetPeerId = target;
+    //     msg.Type = MessageType.KeyExchange;
+    //     Send(msg);
+    // }
 
     /// <summary>
     /// Handle incoming messages for the key exchange.
@@ -305,51 +311,52 @@ public class Client
     /// If this receives a SessionKey message, it adds it to the session keys
     /// dictionary. All other message types are ignored.
     /// </summary>
-    private void handleKeyExchange(Message message)
-    {
-        try
-        {
-            switch (message.Type)
-            {
-                case MessageType.KeyExchange:
-                    Message response = new();
-                    if (message.TargetPeerId![0] == '#')
-                    {
-                        response.Content = message.TargetPeerId;
-                        _roomMembers[message.TargetPeerId].Add(message.Sender);
-                    }
-                    byte[]? sessionKey;
-                    if (!_sessionKeys.TryGetValue(message.Sender, out sessionKey))
-                    {
-                        sessionKey = AesEncryption.GenerateKey();
-                        _sessionKeys[message.Sender] = sessionKey;
-                    }
-                    response.EncryptedContent = _rsaEncryption!.EncryptSessionKey(sessionKey!, message.PublicKey!);
-                    response.Type = MessageType.SessionKey;
-                    response.TargetPeerId = message.Sender;
-                    Send(response);
-                    break;
-                case MessageType.SessionKey:
-                    HashSet<string>? members;
-                    bool isRemove = message.Content.Length > 0 && message.Content[0] == '-';
-                    string room = isRemove ? message.Content.Substring(1) : message.Content;
-                    if (_roomMembers.TryGetValue(room, out members))
-                    {
-                        if (isRemove)
-                            members.Remove(message.Sender);
-                        else
-                            members.Add(message.Sender);
-                    }
-                    if (!isRemove)
-                        _sessionKeys[message.Sender] = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
-                    break;
-            }
-        } catch (Exception e)
-        {
-            // we don't want an invalid key exchange to crash our client
-            Console.WriteLine($"Error in key exchange: {e}");
-        }
-    }
+    // TODO: keep this at around least until we have rooms implemented
+    // private void handleKeyExchange(Message message)
+    // {
+    //     try
+    //     {
+    //         switch (message.Type)
+    //         {
+    //             case MessageType.KeyExchange:
+    //                 Message response = new();
+    //                 if (message.TargetPeerId![0] == '#')
+    //                 {
+    //                     response.Content = message.TargetPeerId;
+    //                     _roomMembers[message.TargetPeerId].Add(message.Sender);
+    //                 }
+    //                 byte[]? sessionKey;
+    //                 if (!_sessionKeys.TryGetValue(message.Sender, out sessionKey))
+    //                 {
+    //                     sessionKey = AesEncryption.GenerateKey();
+    //                     _sessionKeys[message.Sender] = sessionKey;
+    //                 }
+    //                 response.EncryptedContent = _rsaEncryption!.EncryptSessionKey(sessionKey!, message.PublicKey!);
+    //                 response.Type = MessageType.SessionKey;
+    //                 response.TargetPeerId = message.Sender;
+    //                 Send(response);
+    //                 break;
+    //             case MessageType.SessionKey:
+    //                 HashSet<string>? members;
+    //                 bool isRemove = message.Content.Length > 0 && message.Content[0] == '-';
+    //                 string room = isRemove ? message.Content.Substring(1) : message.Content;
+    //                 if (_roomMembers.TryGetValue(room, out members))
+    //                 {
+    //                     if (isRemove)
+    //                         members.Remove(message.Sender);
+    //                     else
+    //                         members.Add(message.Sender);
+    //                 }
+    //                 if (!isRemove)
+    //                     _sessionKeys[message.Sender] = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
+    //                 break;
+    //         }
+    //     } catch (Exception e)
+    //     {
+    //         // we don't want an invalid key exchange to crash our client
+    //         Console.WriteLine($"Error in key exchange: {e}");
+    //     }
+    // }
 
     /// <summary>
     /// Check if a message is for us and if so, decrypt the message.
@@ -359,39 +366,40 @@ public class Client
     /// have completed the key exchange, and then we can decrypt the encrypted
     /// message here.
     /// </summary>
-    private bool decryptMessage(Message message)
-    {
-        if (String.IsNullOrEmpty(message.TargetPeerId))
-            return false;
-        //if message's target is a room
-        if (message.TargetPeerId![0] == '#')
-        {
-            return _roomMembers.ContainsKey(message.TargetPeerId);
-        }
-        else if (message.TargetPeerId == this.Username)
-        {
-            if (message.Type == MessageType.Text)
-            {
-                byte[]? sessionKey;
-                if (_sessionKeys.TryGetValue(message.Sender, out sessionKey))
-                {
-                    try
-                    {
-                        message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent!);
-                    }
-                    catch (Exception e)
-                    {
-                        Console.WriteLine($"Failed to decrypt message: {e}");
-                    }
-                }
-            }
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
+    // TODO: delete this
+    // private bool decryptMessage(Message message)
+    // {
+    //     if (String.IsNullOrEmpty(message.TargetPeerId))
+    //         return false;
+    //     //if message's target is a room
+    //     if (message.TargetPeerId![0] == '#')
+    //     {
+    //         return _roomMembers.ContainsKey(message.TargetPeerId);
+    //     }
+    //     else if (message.TargetPeerId == this.Username)
+    //     {
+    //         if (message.Type == MessageType.Text)
+    //         {
+    //             byte[]? sessionKey;
+    //             if (_sessionKeys.TryGetValue(message.Sender, out sessionKey))
+    //             {
+    //                 try
+    //                 {
+    //                     message.Content = new AesEncryption(sessionKey).Decrypt(message.EncryptedContent!);
+    //                 }
+    //                 catch (Exception e)
+    //                 {
+    //                     Console.WriteLine($"Failed to decrypt message: {e}");
+    //                 }
+    //             }
+    //         }
+    //         return true;
+    //     }
+    //     else
+    //     {
+    //         return false;
+    //     }
+    // }
 
     /// <summary>
     /// Begin a connection to a peer.
@@ -406,6 +414,7 @@ public class Client
             var msg = new Message()
             {
                 Type = MessageType.KeyExchange,
+                PublicKey = _rsaEncryption!.ExportPublicKey(),
             };
             // intentionally fire-and-forget this message
             // if it fails, our connection will close, and we don't care
@@ -419,22 +428,84 @@ public class Client
     /// This method is meant to be called in an event handler. See the comment
     /// in the body for more details.
     /// </summary>
-    public void HandleIncomingMessage(Peer peer, Message message)
+    public async Task HandleRawIncomingMessage(Peer peer, Message message)
     {
-        // TODO: implement a request handler
         // - For a Heartbeat message, no work needs to be done (handled by the Server)
         // - For a KeyExchange, there are two cases:
         //   - If the connection was LocallyInitialized, the message should have
         //     an encrypted session key, and we should move on to peer discovery
         //   - If it wasn't, then we should generate and encrypt a session key,
         //     then immediately send a peer discovery message after
+        // - At this point we should verify the message and decrypt it, then pass it on
+        if (message.Type == MessageType.KeyExchange)
+        {
+            if (message.PublicKey is null || peer.PublicKey is not null || peer.AesKey is not null)
+            {
+                // no public key? key exchange already happened? something has gone terribly wrong
+                peer.Stop();
+                return;
+            }
+            peer.PublicKey = message.PublicKey;
+            if (peer.LocallyInitiated)
+            {
+                // we initialized the connection and have already sent our public
+                // key, so we should have a session key in this message.
+                try
+                {
+                    peer.AesKey = _rsaEncryption!.DecryptSessionKey(message.EncryptedContent!);
+                }
+                catch
+                {
+                    peer.Stop();
+                    return;
+                }
+            }
+            else
+            {
+                // we need to generate a session key here and send it across
+                peer.AesKey = AesEncryption.GenerateKey();
+                byte[] content = _rsaEncryption!.EncryptSessionKey(peer.AesKey, peer.PublicKey);
+                var msg = new Message()
+                {
+                    Type = MessageType.KeyExchange,
+                    PublicKey = _rsaEncryption!.ExportPublicKey(),
+                    EncryptedContent = content
+                };
+                await SendTo(peer, msg);
+            }
+            // TODO: send peer discovery information!
+            // we need our username, ID, and connected peers/endpoints
+        }
+        // if this is not a
+        else if (peer.PublicKey is not null && peer.AesKey is not null && _rsaEncryption!.Signer.VerifyMessage(message, peer.PublicKey!))
+        {
+            if (message.EncryptedContent is not null && message.Content == "")
+            {
+                message.Content = new AesEncryption(peer.AesKey).Decrypt(message.EncryptedContent);
+            }
+            OnMessageReceived?.Invoke(peer, message);
+        }
+    }
+
+    /// <summary>
+    /// Handle a raw, decrypted incoming message.
+    ///
+    /// This is primarily for peer discovery, but could be used for additional
+    /// message types if we need them.
+    /// </summary>
+    private void HandleValidIncomingMessage(Peer peer, Message message)
+    {
+        // TODO: implement
         // - For a PeerDiscovery message, we should:
         //   - Validate its signature and decrypt it
         //   - Invoke an event to notify the server that we have new endpoints
         //   - Try to use the username and user ID to insert into our map
         //     - It's at this point that we determine which connection to keep
         //       if we have a conflict
-        //     - If the existing connection has
+        //     - If the existing connection was initiated by the node with the
+        //       lower ID, we keep the older one
+        //     - If the existing connection was initiated by the node with the
+        //       higher ID, we replace it with the new one
     }
 
     /// <summary>

@@ -101,6 +101,7 @@ public class Peer
     /// </summary>
     public void Dispose()
     {
+        TokenSource.Cancel();
         try { Reader?.Dispose(); } catch { }
         try { Writer?.Dispose(); } catch { }
         try { Stream?.Dispose(); } catch { }
@@ -127,7 +128,7 @@ public class Peer
         }
         catch (IOException)
         {
-            OnDisconnected?.Invoke(this);
+            Stop();
         }
     }
 
@@ -188,5 +189,17 @@ public class Peer
         {
             OnDisconnected?.Invoke(this);
         }
+    }
+
+    /// <summary>
+    /// Stop the client loop and notify recipients that we've stopped.
+    ///
+    /// This does not need to actually *dispose* of the object, since that will
+    /// happen after we unregister from everything.
+    /// </summary>
+    public void Stop()
+    {
+        TokenSource.Cancel();
+        OnDisconnected?.Invoke(this);
     }
 }
