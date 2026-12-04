@@ -76,7 +76,13 @@ TODO
 | Component | Responsibility |
 |-----------|----------------|
 | Program | TODO |
-| | |
+| Client | TODO |
+| Server | Mainly handles the "Transport" layer of our distributed system TODO = |
+| ConsoleUI | Processes commmands issued by user (and sends it to Program) and prints relevant output and information to Console |
+| PeerDiscovery | TODO |
+| HeartbeatMonitor | TODO |
+| ReconnectionPolicy | Handles reconnection attempts if a user loses connection to a peer and determines if peer has died |
+| Peer | TODO |
 | | |
 
 ---
@@ -200,10 +206,10 @@ event, which then TODO ==
 
 ### Core Features
 - [ ] P2P architecture (no central server)
-- [ ] Peer discovery (UDP broadcast)
+- [ X ] Peer discovery (UDP broadcast)
 - [ ] Automatic peer connection
-- [ ] Heartbeat monitoring
-- [ ] Failure detection
+- [ X ] Heartbeat monitoring
+- [ X ] Failure detection
 - [ ] Automatic reconnection
 - [ ] Message history (file-based)
 - [ ] Parallel message processing
