@@ -516,15 +516,16 @@ public class Client
     /// 2. Close the stream
     /// 3. Close the client
     /// </summary>
-    public void Disconnect()
-    {
-        // TODO: do we need this method?
-        // if (_cancellationTokenSource is null || _client is null)
-        //     throw new InvalidOperationException("Cannot disconnect client without TcpClient or cancelation tokens");
-        // if (_stream is null)
-        //     throw new InvalidOperationException("Cannot have null input stream before disconnecting");
-        // _cancellationTokenSource.Cancel();
-        // _stream.Close();
-        // _client.Close();
-    }
+    // TODO: delete
+    // public void Disconnect()
+    // {
+    //     // TODO: do we need this method?
+    //     // if (_cancellationTokenSource is null || _client is null)
+    //     //     throw new InvalidOperationException("Cannot disconnect client without TcpClient or cancelation tokens");
+    //     // if (_stream is null)
+    //     //     throw new InvalidOperationException("Cannot have null input stream before disconnecting");
+    //     // _cancellationTokenSource.Cancel();
+    //     // _stream.Close();
+    //     // _client.Close();
+    // }
 }
