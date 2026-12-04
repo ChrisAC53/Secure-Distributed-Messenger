@@ -68,6 +68,8 @@ class Program
         _ui.WriteColoredLine("Secure Distributed Messenger");
         _ui.WriteColoredLine("============================");
 
+        _client.LocalPeerId = _peerDiscovery.LocalPeerId;
+
         // 1. Create Server for incoming connections
         // 2. Create Client for outgoing connection
         // 3. Create ConsoleUI for user interface

@@ -64,6 +64,7 @@ public class Client
 
     public bool HasTarget => _target is not null;
     public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
+    public string? LocalPeerId { get; set; }
 
     public Client()
     {
@@ -412,6 +413,11 @@ public class Client
     /// </summary>
     public void BeginConnection(Peer peer)
     {
+        if (peer.Id.Length > 0)
+        {
+            // this is tentative, we'll add more concretely during the key exchange/peer discovery step
+            _byIdLookup.TryAdd(peer.Id, peer);
+        }
         if (peer.LocallyInitiated)
         {
             var msg = new Message()
@@ -550,7 +556,31 @@ public class Client
     /// </summary>
     private void InsertPeer(Peer peer)
     {
-        // TODO: insert the peer into dictionaries, comparing the ID of whichever side initiated the connection
+        lock (_clientsLock)
+        {
+            if (_byIdLookup.TryGetValue(peer.Id, out var idMatch))
+            {
+                if (idMatch != peer)
+                {
+                    string oldInit = idMatch.LocallyInitiated ? LocalPeerId! : idMatch.Id;
+                    string newInit = peer.LocallyInitiated ? LocalPeerId! : peer.Id;
+                    if (newInit.CompareTo(oldInit) >= 0)
+                    {
+                        peer.Stop();
+                        return;
+                    }
+                    idMatch.Stop();
+                }
+            }
+            else
+            {
+                _byIdLookup.Add(peer.Id, peer);
+            }
+            // If we already knew someone by a name, we shouldn't overwrite our connection with them
+            // We should, however, do so if we're replacing the connection that we just stopped
+            if (!(_byNameLookup.TryGetValue(peer.Name, out var nameMatch) && nameMatch != idMatch))
+                _byNameLookup[peer.Name] = peer;
+        }
     }
 
     /// <summary>
