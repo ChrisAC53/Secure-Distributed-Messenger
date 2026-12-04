@@ -54,7 +54,7 @@ TODO
 | `/leave <#room>` | Leave a room | `/leave #hub` |
 | `/rooms` | Lists all rooms | `/rooms` |
 | `/msg <#room> [message]` | Sets current target to room and sends message to that room if applicable | `/msg #hub This is a message` |
-| `msg <@peer> [message]` | Sets current target to peer (and connects if needed) and sends message to that peer if applicable | `/msg XxProGamer420xX This is also a message` |
+| `msg <@peer> [message]` | Sets current target to peer (and connects if needed) and sends message to that peer if applicable | `/msg @XxProGamer420xX This is also a message` |
 
 ---
 
@@ -75,15 +75,14 @@ TODO
 
 | Component | Responsibility |
 |-----------|----------------|
-| Program | TODO |
-| Client | TODO |
-| Server | Mainly handles the "Transport" layer of our distributed system TODO = |
+| Program | Connect components with event handlers, run main UI loop |
+| Client | Handles identity and encryption layers of our system, with key exchange, rooms, and ID/name-based lookup |
+| Server | Handles incoming and outgoing connections, as well as heartbeats |
 | ConsoleUI | Processes commmands issued by user (and sends it to Program) and prints relevant output and information to Console |
-| PeerDiscovery | TODO |
-| HeartbeatMonitor | TODO |
-| ReconnectionPolicy | Handles reconnection attempts if a user loses connection to a peer and determines if peer has died |
-| Peer | TODO |
-| | |
+| PeerDiscovery | Use UDP packets to broadcast our availability and listening port, and forward that information to the server so it can establish a connection |
+| HeartbeatMonitor | Record heartbeat messages and determine when a peer has been lost |
+| ReconnectionPolicy | Handles reestablishing connections from a dead peer |
+| Peer | Represents a live (or recently dead) connection to a peer, handles message framing and stores connection data |
 
 ---
 
