@@ -91,9 +91,9 @@ public class ReconnectionPolicy
             Console.WriteLine($"Reconnection attempt #{currAttempt} for peer {peer.Id}");
             OnReconnectAttempt?.Invoke(peer.Id, currAttempt);
             int delay = Math.Min((InitialDelayMs * (1 << (currAttempt - 1))), MaxDelayMs);
-            
+
             //If successfully reconnected
-            if (await _server.ConnectAsync(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
+            if (await _server.Connect(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
             {
                 Console.WriteLine($"Successfully reconnect to {peer.Id}");
                 ResetAttempts(peer.Id);
@@ -104,7 +104,7 @@ public class ReconnectionPolicy
                 Console.WriteLine($"Reconnection attempt for peer {peer.Id} failed");
                 OnReconnectFailed?.Invoke(peer.Id);
                 await Task.Delay(delay);
-            }   
+            }
         }
         Console.WriteLine($"Max reconnection attempts met for {peer.Id}, reconnection failed");
         OnReconnectAWOL?.Invoke(peer.Id);
