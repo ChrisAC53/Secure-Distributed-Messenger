@@ -22,6 +22,7 @@
 //               integrate with PeerDiscovery for automatic connections
 //
 
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -50,14 +51,16 @@ public class Client
     public string Username { get; set; } = "User";
     private string? _target;
     // private Dictionary<string, byte[]> _sessionKeys = new();
+    private readonly Lock _clientsLock = new();
     private readonly Dictionary<string, Peer> _byIdLookup = [];
     private readonly Dictionary<string, Peer> _byNameLookup = [];
     private readonly Dictionary<string, HashSet<string>> _roomMembers = [];
 
-	// TODO: do we need these in our lifecycle?
+    // TODO: do we need these in our lifecycle?
     // public event Action<Peer>? OnConnected;
     // public event Action<Peer>? OnDisconnected;
-    public event Action<Peer, Message>? OnMessageReceived;
+    public event Action<Peer, Message> OnMessageReceived;
+    public event Action<string, IPAddress, int>? OnPeerDiscovered;
 
     public bool HasTarget => _target is not null;
     public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
@@ -428,7 +431,7 @@ public class Client
     /// This method is meant to be called in an event handler. See the comment
     /// in the body for more details.
     /// </summary>
-    public async Task HandleRawIncomingMessage(Peer peer, Message message)
+    public async Task HandleRawIncomingMessage(Peer peer, Message message, Server server)
     {
         // - For a Heartbeat message, no work needs to be done (handled by the Server)
         // - For a KeyExchange, there are two cases:
@@ -465,25 +468,29 @@ public class Client
                 // we need to generate a session key here and send it across
                 peer.AesKey = AesEncryption.GenerateKey();
                 byte[] content = _rsaEncryption!.EncryptSessionKey(peer.AesKey, peer.PublicKey);
-                var msg = new Message()
+                var keyExMsg = new Message()
                 {
                     Type = MessageType.KeyExchange,
                     PublicKey = _rsaEncryption!.ExportPublicKey(),
                     EncryptedContent = content
                 };
-                await SendTo(peer, msg);
+                await SendTo(peer, keyExMsg);
             }
-            // TODO: send peer discovery information!
-            // we need our username, ID, and connected peers/endpoints
+            var peerDiscMsg = new Message()
+            {
+                Type = MessageType.PeerDiscovery,
+                Content = server.PeerDiscoveryContent(Username)
+            };
+            await SendTo(peer, peerDiscMsg);
         }
-        // if this is not a
+        // if this is not a key exchange, we should attempt to signa nd decrypt it
         else if (peer.PublicKey is not null && peer.AesKey is not null && _rsaEncryption!.Signer.VerifyMessage(message, peer.PublicKey!))
         {
             if (message.EncryptedContent is not null && message.Content == "")
             {
                 message.Content = new AesEncryption(peer.AesKey).Decrypt(message.EncryptedContent);
             }
-            OnMessageReceived?.Invoke(peer, message);
+            OnMessageReceived.Invoke(peer, message);
         }
     }
 
@@ -506,6 +513,47 @@ public class Client
         //       lower ID, we keep the older one
         //     - If the existing connection was initiated by the node with the
         //       higher ID, we replace it with the new one
+        if (message.Type == MessageType.PeerDiscovery)
+        {
+            // there's a lot that can go wrong with indexing that I don't care to handle individually
+            try
+            {
+                string[] lines = message.Content.Split('\n');
+                string[] fields = lines[0].Split(':');
+                if (fields.Length != 2)
+                    throw new InvalidDataException();
+                string username = fields[0];
+                string id = fields[1];
+                peer.Name = username;
+                peer.Id = id;
+                InsertPeer(peer);
+                for (int i = 1; i < lines.Length; ++i)
+                {
+                    fields = lines[i].Split(':');
+                    if (fields.Length != 3)
+                        continue;
+                    string peerId = fields[0];
+                    if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out int port))
+                        throw new InvalidDataException();
+                    OnPeerDiscovered?.Invoke(peerId, addr, port);
+                }
+            }
+            catch
+            {
+                peer.Stop();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Add a peer to our dictionaries, potentially closing it or an existing connection.
+    ///
+    /// This returns false if the current peer is closed.
+    /// </summary>
+    private bool InsertPeer(Peer peer)
+    {
+        // TODO: insert the peer into dictionaries, comparing the ID of whichever side initiated the connection
+        return false;
     }
 
     /// <summary>

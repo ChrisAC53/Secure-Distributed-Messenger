@@ -74,7 +74,7 @@ class Program
 
         // Server events:
         _server.OnClientConnected += peer => {
-            peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message); };
+            peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };

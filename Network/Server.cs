@@ -116,10 +116,13 @@ public class Server
     /// </summary>
     private void RegisterPeer(TcpClient client, bool locallyInit)
     {
+        var ep = client.Client.RemoteEndPoint as IPEndPoint;
         var peer = new Peer()
         {
             Client = client,
             Stream = client.GetStream(),
+            Address = ep!.Address,
+            Port = ep!.Port,
             LocallyInitiated = locallyInit,
         };
         peer.OnDisconnected += RemovePeer;
@@ -295,6 +298,21 @@ public class Server
                 catch (IOException) { }
             }
         }
+    }
+
+    /// <summary>
+    /// Augment the content of a PeerDiscovery message with the serialized peer information.
+    /// </summary>
+    public string PeerDiscoveryContent(string username)
+    {
+        string localId = ""; // TODO: get local ID
+        StringBuilder builder = new($"{username}:{localId}");
+        lock (_clientsLock)
+        {
+            foreach (Peer peer in _clients)
+                builder.Append($"\n{peer.Id}:{peer.Address}:{peer.Port}");
+        }
+        return builder.ToString();
     }
 
     /// <summary>
