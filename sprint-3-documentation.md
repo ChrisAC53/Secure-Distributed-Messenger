@@ -89,16 +89,21 @@ TODO
 ## Protocol Specification
 
 ### Connection Establishment
-[Describe the full connection handshake]
+
+Assume that Peer A is initiating a connection to Peer B.
 
 ```
 Peer A                          Peer B
   |                                |
-  |-------- [Step 1] ------------->|
-  |<------- [Step 2] --------------|
-  |-------- [Step 3] ------------->|
+  |-------- KeyExchange A -------->|
+  |<------- KeyExchange B ---------|
+  |<------- PeerDiscovery -------->|
   |                                |
 ```
+
+1. `KeyExchange A`: Peer A sends their public key to Peer B in a `KeyExchange` message. This message contains the public key, along with a signature attesting that Peer A has the corresponding private key.
+2. `KeyExchange B`: Peer B generates a session key, then encrypts it with Peer A's public key. In this message, they also send across their public key, and a signature to attest that have their corresponding private key.
+3. `PeerDiscovery`: Both peers simultaneously send across a `PeerDiscovery` message listing their name, ID, and the IDs and endpoints of all connected endpoints.
 
 ### Message Flow
 [Describe how messages flow through the system]
