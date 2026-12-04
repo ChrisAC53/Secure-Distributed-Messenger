@@ -42,6 +42,7 @@ public class Server
     private readonly List<Peer> _clients = new();
     private readonly object _clientsLock = new();
     private CancellationTokenSource? _cancellationTokenSource;
+    private ReconnectionPolicy _reconnectionPolicy = new(this); //TODO how tf
 
     // Events: invoke these with OnXxx?.Invoke(...) when something happens
     // Program.cs subscribes with: server.OnXxx += (args) => { ... };

@@ -61,6 +61,7 @@ class Program
     private static PeerDiscovery _peerDiscovery = new();
     // TODO: move heartbeat monitor to the server
     private static HeartbeatMonitor _heartbeatMonitor = new();
+    private static ReconnectionPolicy _reconnectionPolicy = new(_server);
 
     static async Task Main(string[] args)
     {
@@ -108,17 +109,36 @@ class Program
             _heartbeatMonitor.StopMonitoring(peer.Id);
             //TODO
         };
+
         //HeartbeatMonitor Events:
-        _heartbeatMonitor.OnConnectionFailed += peerId =>
-        {
-            //TODO
-        };
         _heartbeatMonitor.OnHeartbeatReceived += peerId =>
         {
-            //TODO peer
+            //TODO peer update last seen
+            //TODO
+        };
+        _heartbeatMonitor.OnConnectionFailed += peerId =>
+        {
+            //TODO peer has timed out so unconnect it
             //TODO
         };
 
+        //ReconnectionPolicy Events:
+        _reconnectionPolicy.OnReconnectAttempt += (peerId, attempt) =>
+        {
+            //TODO
+        };
+        _reconnectionPolicy.OnReconnectSuccess += peerId =>
+        {
+            //TODO
+        };
+        _reconnectionPolicy.OnReconnectFailed += peerId =>
+        {
+            //TODO don't really know what were supposed to do here. Who tf cares
+        };
+        _reconnectionPolicy.OnReconnectAWOL += peerId =>
+        {
+            //TODO remove peer
+        };
 
 
         Console.WriteLine("Type /help for available commands");
