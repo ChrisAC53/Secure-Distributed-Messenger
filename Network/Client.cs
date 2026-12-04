@@ -87,64 +87,82 @@ public class Client
     /// Sprint 3: Will be enhanced to update Peer.LastSeen and
     /// trigger reconnection attempts on unexpected disconnect.
     /// </summary>
-// TODO: remove when confident in Peer
-//     private async Task ReceiveAsync()
-//     {
-//         if (_stream is null)
-//             throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
-//         if (_serverEndpoint is null)
-//             throw new InvalidOperationException("Cannot have null endpoint before calling `ReceiveAsync()`");
-//
-//         const int bufLen = 1024;
-//         try
-//         {
-//             while (IsConnected)
-//             {
-//                 var lengthBuf = new byte[4];
-//                 for (int lenBytesRead = 0; lenBytesRead < 4;)
-//                 {
-//                     int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, _cancellationTokenSource!.Token);
-//                     if (numRead == 0)
-//                         throw new OperationCanceledException();
-//
-//                     lenBytesRead += numRead;
-//                 }
-//                 int length = BitConverter.ToInt32(lengthBuf);
-//                 if (length <= 0 || 1_000_000 <= length)
-//                     throw new InvalidDataException("Length of received message invalid: " + length);
-//
-//                 var msgBuf = new byte[bufLen];
-//                 StringBuilder msg = new();
-//                 for (int totalReceived = 0, received = 0; totalReceived < length; totalReceived += received)
-//                 {
-//                     received = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalReceived), _cancellationTokenSource!.Token);
-//                     if (received > bufLen)
-//                         throw new IOException("Received more bytes than expected");
-//                     if (received == 0)
-//                         break;
-//
-//                     msg.Append(Encoding.UTF8.GetString(msgBuf, 0, received));
-//                 }
-//
-//                 var msgStr = msg.ToString().TrimEnd('\0');
-//                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
-//                 if (jsonMsg is null)
-//                     throw new InvalidDataException("Malformed received message: " + msgStr);
-//                 if (_rsaEncryption!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
-//                     OnMessageReceived?.Invoke(jsonMsg);
-//             }
-//         }
-//         catch (OperationCanceledException) { }
-//         catch (Exception e)
-//         {
-//             Console.WriteLine(e.Message);
-//         }
-//         finally
-//         {
-//             OnDisconnected?.Invoke(_serverEndpoint);
-//             this.Disconnect();
-//         }
-//     }
+    // TODO: remove when confident in Peer
+    //     private async Task ReceiveAsync()
+    //     {
+    //         if (_stream is null)
+    //             throw new InvalidOperationException("Cannot have null input stream before calling `ReceiveAsync()`");
+    //         if (_serverEndpoint is null)
+    //             throw new InvalidOperationException("Cannot have null endpoint before calling `ReceiveAsync()`");
+    //
+    //         const int bufLen = 1024;
+    //         try
+    //         {
+    //             while (IsConnected)
+    //             {
+    //                 var lengthBuf = new byte[4];
+    //                 for (int lenBytesRead = 0; lenBytesRead < 4;)
+    //                 {
+    //                     int numRead = await _stream.ReadAsync(lengthBuf, lenBytesRead, 4 - lenBytesRead, _cancellationTokenSource!.Token);
+    //                     if (numRead == 0)
+    //                         throw new OperationCanceledException();
+    //
+    //                     lenBytesRead += numRead;
+    //                 }
+    //                 int length = BitConverter.ToInt32(lengthBuf);
+    //                 if (length <= 0 || 1_000_000 <= length)
+    //                     throw new InvalidDataException("Length of received message invalid: " + length);
+    //
+    //                 var msgBuf = new byte[bufLen];
+    //                 StringBuilder msg = new();
+    //                 for (int totalReceived = 0, received = 0; totalReceived < length; totalReceived += received)
+    //                 {
+    //                     received = await _stream.ReadAsync(msgBuf, 0, Math.Min(bufLen, length - totalReceived), _cancellationTokenSource!.Token);
+    //                     if (received > bufLen)
+    //                         throw new IOException("Received more bytes than expected");
+    //                     if (received == 0)
+    //                         break;
+    //
+    //                     msg.Append(Encoding.UTF8.GetString(msgBuf, 0, received));
+    //                 }
+    //
+    //                 var msgStr = msg.ToString().TrimEnd('\0');
+    //                 Message? jsonMsg = JsonSerializer.Deserialize<Message>(msgStr);
+    //                 if (jsonMsg is null)
+    //                     throw new InvalidDataException("Malformed received message: " + msgStr);
+    //                 if (_rsaEncryption!.Signer.VerifyMessage(jsonMsg) && decryptMessage(jsonMsg))
+    //                     OnMessageReceived?.Invoke(jsonMsg);
+    //             }
+    //         }
+    //         catch (OperationCanceledException) { }
+    //         catch (Exception e)
+    //         {
+    //             Console.WriteLine(e.Message);
+    //         }
+    //         finally
+    //         {
+    //             OnDisconnected?.Invoke(_serverEndpoint);
+    //             this.Disconnect();
+    //         }
+    //     }
+
+    /// <summary>
+    /// Send a message to a peer.
+    ///
+    /// This doesn't need to change the target or look at rooms, but it should
+    /// ensure that we have a signature on the message and encrypt its content
+    /// if we have a session key.
+    /// </summary>
+    private async Task SendTo(Peer peer, Message message)
+    {
+        if (peer.AesKey is not null)
+        {
+            message.EncryptedContent = new AesEncryption(peer.AesKey).Encrypt(message.Content);
+            message.Content = "";
+        }
+        _rsaEncryption!.Signer.SignMessage(message);
+        await peer.Send(message);
+    }
 
     /// <summary>
     /// Send a message to the server.
@@ -188,20 +206,7 @@ public class Client
         if (message.TargetPeerId is null)
             throw new InvalidOperationException("Client cannot send message without a target");
 
-        // if we have plaintext content, we should encrypt it
-        if (message.Type == MessageType.Text)
-        {
-            byte[]? sessionKey;
-            if (this._sessionKeys.TryGetValue(message.TargetPeerId, out sessionKey))
-                message.EncryptedContent = new AesEncryption(sessionKey!).Encrypt(message.Content);
-            // what happens if we don't have an exchanged key? it's probably fine
-            // remove the unencrypted content here
-            message.Content = string.Empty;
-        }
-
-        this._rsaEncryption!.Signer.SignMessage(message);
-
-		// TODO: lookup peer by name and send to them
+        // TODO: lookup peer by name and send to them
     }
 
     /// <summary>
@@ -385,6 +390,26 @@ public class Client
         else
         {
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Begin a connection to a peer.
+    ///
+    /// If we're initiating the connection, we need to send our public key to the
+    /// peer. Otherwise, this can be a no-op.
+    /// </summary>
+    public void BeginConnection(Peer peer)
+    {
+        if (peer.LocallyInitiated)
+        {
+            var msg = new Message()
+            {
+                Type = MessageType.KeyExchange,
+            };
+            // intentionally fire-and-forget this message
+            // if it fails, our connection will close, and we don't care
+            _ = SendTo(peer, msg);
         }
     }
 

@@ -81,9 +81,6 @@ class Program
             _ui.DisplaySystem($"Client disconnected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
-        _server.OnMessageReceived += message => {
-            _server.Broadcast(message);
-        };
         //
         // Client events:
         _client.OnConnected += peer => {
@@ -160,17 +157,11 @@ class Program
                 {
                     //TODO unsure of how we want to start PeerDiscovery & bootstrap
                     case CommandType.Connect:
-                        if (_client.IsConnected)
                         {
-                            _ui.WriteColoredLine("Client is already connected.");
-                        }
-                        else
-                        {
-                            int port = 0;
-                            bool success = Int32.TryParse(command.Args![1], out port);
+                            bool success = Int32.TryParse(command.Args![1], out int port);
                             if (success)
                             {
-                                await _client.ConnectAsync(command.Args![0], port);
+                                await _server.Connect(command.Args![0], port);
                             }
                             else
                             {
@@ -185,8 +176,7 @@ class Program
                         }
                         else
                         {
-                            int port = 0;
-                            bool success = Int32.TryParse(command.Args![0], out port);
+                            bool success = Int32.TryParse(command.Args![0], out int port);
                             if (success)
                             {
                                 _server.Start(port);
@@ -216,33 +206,15 @@ class Program
                         Console.Clear();
                         break;
                     case CommandType.Create:
-                        if (_client.IsConnected)
-                        {
-                            _client.CreateRoom(command.Args![0]);
-                        } else
-                        {
-                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
-                        }
+                        _client.CreateRoom(command.Args![0]);
                         break;
                     case CommandType.Join:
-                        if (_client.IsConnected)
-                        {
-                            _client.JoinRoom(command.Args![0]);
-                        } else
-                        {
-                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
-                        }
+                        _client.JoinRoom(command.Args![0]);
                         break;
                     case CommandType.Leave:
-                        if (_client.IsConnected)
+                        if (!_client.LeaveRoom(command.Args![0]))
                         {
-                            if (!_client.LeaveRoom(command.Args![0]))
-                            {
-                                _ui.WriteColoredLine("Cannot leave a room that you're not already in.");
-                            }
-                        } else
-                        {
-                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
+                            _ui.WriteColoredLine("Cannot leave a room that you're not already in.");
                         }
                         break;
                     case CommandType.Rooms:
@@ -253,21 +225,13 @@ class Program
                         }
                         break;
                     case CommandType.Message:
-                        if (_client.IsConnected)
+                        if (!_client.SetTarget(command.Args![0]))
                         {
-                            if (!_client.SetTarget(command.Args![0]))
-                            {
-                                _ui.WriteColoredLine("Cannot message non-joined target.");
-                            }
-                            if (command.Args.Length >= 2) //Has optional argument of [msg]
-                            {
-                                Message msg = new();
-                                msg.Content = input;
-                                _client.Send(msg);
-                            }
-                        } else
+                            _ui.WriteColoredLine("Cannot message non-joined target.");
+                        }
+                        if (command.Args.Length >= 2) //Has optional argument of [msg]
                         {
-                            _ui.WriteColoredLine("Cannot join a room because client is disconnected.");
+                            _client.Send(new Message() { Content = input });
                         }
                         break;
                     case CommandType.Unknown:
@@ -279,15 +243,9 @@ class Program
             {
                 _ui.WriteColoredLine("Cannot send message because no target for message.");
             }
-            else if (_client.IsConnected)
-            {
-                Message msg = new();
-                msg.Content = input;
-                _client.Send(msg);
-            }
             else
             {
-                _ui.WriteColoredLine("Cannot send message because client is disconnected.");
+                _client.Send(new Message() { Content = input });
             }
             _ui.ShowPrompt();
         }
@@ -300,10 +258,6 @@ class Program
         if (_server.IsListening)
         {
             _server.Stop();
-        }
-        if (_client.IsConnected)
-        {
-            _client.Disconnect();
         }
     }
 }

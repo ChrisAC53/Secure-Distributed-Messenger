@@ -46,8 +46,6 @@ public class Server
     // Events: invoke these with OnXxx?.Invoke(...) when something happens
     // Program.cs subscribes with: server.OnXxx += (args) => { ... };
     public event Action<Peer>? OnClientConnected;      // endpoint string, e.g. "192.168.1.5:54321"
-    public event Action<Peer>? OnClientDisconnected;
-    public event Action<Message>? OnMessageReceived;
 
     // TODO: add reconnection policy here
 
@@ -100,15 +98,7 @@ public class Server
             {
                 //TODO create peer?
                 TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
-                String endpoint = client.Client.RemoteEndPoint?.ToString() ?? ""; //Default to empty string if null
-                lock (_clientsLock)
-                {
-                    _clients.Add(client);
-                }
-                OnClientConnected?.Invoke(endpoint);
-				//TODO store client public key?
-                //TODO wrap in peer?
-                _ = Task.Run(() => ReceiveFromClientAsync(client, endpoint));
+                RegisterPeer(client, false);
             }
             catch (OperationCanceledException)
             {
@@ -118,6 +108,34 @@ public class Server
             {
                 Console.WriteLine(e.ToString());
             }
+        }
+    }
+
+    /// <summary>
+    /// Create a peer, wire event handlers, and begin event loops.
+    /// </summary>
+    private void RegisterPeer(TcpClient client, bool locallyInit)
+    {
+        var peer = new Peer()
+        {
+            Client = client,
+            Stream = client.GetStream(),
+            LocallyInitiated = locallyInit,
+        };
+        peer.OnDisconnected += RemovePeer;
+        _ = Task.Run(() => peer.ReceiveAsync());
+        lock (_clientsLock)
+        {
+            _clients.Add(peer);
+        }
+        OnClientConnected?.Invoke(peer);
+    }
+
+    public void RemovePeer(Peer peer)
+    {
+        lock (_clientsLock)
+        {
+            _clients.Remove(peer);
         }
     }
 
@@ -144,59 +162,60 @@ public class Server
     /// Sprint 3: This method will be enhanced to work with Peer objects
     /// instead of raw TcpClient, enabling richer connection state tracking.
     /// </summary>
-    private async Task ReceiveFromClientAsync(TcpClient client, string endpoint)
-    {
-        // TODO: delete/move this method's contents to Peer, with maybe an event
-        // handler to call DisconnectClient
-        NetworkStream clientStream = client.GetStream();
-
-        try
-        {
-            while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))
-            {
-                var lengthPrefix = new byte[4];
-                int prefixCount = 0;
-                while (prefixCount < 4)
-                {
-                    int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount, _cancellationTokenSource.Token);
-                    if (read == 0)
-                    {
-                        return;
-                    }
-                    prefixCount += read;
-                }
-
-                int length = BitConverter.ToInt32(lengthPrefix);
-                var payload = new byte[length];
-                int payloadCount = 0;
-                while (payloadCount < length)
-                {
-                    int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount, _cancellationTokenSource.Token);
-                    if (read == 0)
-                    {
-                        return;
-                    }
-                    payloadCount += read;
-                }
-
-                string temp = Encoding.UTF8.GetString(payload);
-                var message = JsonSerializer.Deserialize<Message>(temp);
-                if (message != null)
-                {
-                    OnMessageReceived?.Invoke(message);
-                }
-            }
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception e)
-        {
-            Console.WriteLine(e.ToString());
-        }
-        finally
-        {
-            DisconnectClient(client, endpoint);
-        }
-    }
+    // TODO: remove
+//     private async Task ReceiveFromClientAsync(TcpClient client, string endpoint)
+//     {
+//         // TODO: delete/move this method's contents to Peer, with maybe an event
+//         // handler to call DisconnectClient
+//         NetworkStream clientStream = client.GetStream();
+//
+//         try
+//         {
+//             while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))
+//             {
+//                 var lengthPrefix = new byte[4];
+//                 int prefixCount = 0;
+//                 while (prefixCount < 4)
+//                 {
+//                     int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount, _cancellationTokenSource.Token);
+//                     if (read == 0)
+//                     {
+//                         return;
+//                     }
+//                     prefixCount += read;
+//                 }
+//
+//                 int length = BitConverter.ToInt32(lengthPrefix);
+//                 var payload = new byte[length];
+//                 int payloadCount = 0;
+//                 while (payloadCount < length)
+//                 {
+//                     int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount, _cancellationTokenSource.Token);
+//                     if (read == 0)
+//                     {
+//                         return;
+//                     }
+//                     payloadCount += read;
+//                 }
+//
+//                 string temp = Encoding.UTF8.GetString(payload);
+//                 var message = JsonSerializer.Deserialize<Message>(temp);
+//                 if (message != null)
+//                 {
+//                     OnMessageReceived?.Invoke(message);
+//                 }
+//             }
+//         }
+//         catch (OperationCanceledException) { }
+//         catch (Exception e)
+//         {
+//             Console.WriteLine(e.ToString());
+//         }
+//         finally
+//         {
+//             DisconnectClient(client, endpoint);
+//         }
+//     }
 
     /// <summary>
     /// Clean up a disconnected client.
@@ -209,15 +228,15 @@ public class Server
     /// Sprint 3: This will be refactored to DisconnectPeer(Peer peer)
     /// to handle richer peer state and trigger reconnection attempts.
     /// </summary>
-    private void DisconnectClient(Peer client, string endpoint)
-    {
-        lock (_clientsLock)
-        {
-            _clients.Remove(client);
-        }
-        client.Client!.Close();
-        OnClientDisconnected?.Invoke(client);
-    }
+    // private void DisconnectClient(Peer client, string endpoint)
+    // {
+    //     lock (_clientsLock)
+    //     {
+    //         _clients.Remove(client);
+    //     }
+    //     client.Client!.Close();
+    //     OnClientDisconnected?.Invoke(client);
+    // }
 
     /// <summary>
     /// Connect to an endpoint, create a peer, and add it to the peer list.
@@ -233,14 +252,7 @@ public class Server
             Console.WriteLine(e.Message);
             return false;
         }
-        var peer = new Peer()
-        {
-            Client = client,
-            Stream = client.GetStream(),
-            LocallyInitiated = true
-        };
-        _ = Task.Run(() => peer.ReceiveAsync());
-        OnClientConnected?.Invoke(peer);
+        RegisterPeer(client, true);
         return true;
     }
 
@@ -278,7 +290,7 @@ public class Server
                 }
                 catch (ObjectDisposedException)
                 {
-                    DisconnectClient(c, c.Client!.Client.RemoteEndPoint?.ToString() ?? "");
+                    RemovePeer(c);
                 }
                 catch (IOException) { }
             }
@@ -305,7 +317,7 @@ public class Server
         {
             foreach (Peer curr in _clients)
             {
-                curr.Client!.Close();
+                curr.Dispose();
             }
             _clients.Clear();
         }
