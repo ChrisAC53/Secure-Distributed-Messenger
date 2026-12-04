@@ -42,7 +42,7 @@ namespace SecureMessenger.Core;
 public class Peer
 {
     /// <summary>Unique identifier for this peer (first 8 chars of GUID)</summary>
-    public string Id { get; set; } = Guid.NewGuid().ToString()[..8];
+    public string Id { get; set; } = string.Empty;
 
     /// <summary>Display name of the peer</summary>
     public string Name { get; set; } = string.Empty;

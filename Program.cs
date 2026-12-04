@@ -76,19 +76,10 @@ class Program
         // Server events:
         _server.OnClientConnected += peer => {
             peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
+            peer.OnDisconnected += _client.RemovePeer;
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
-        //
-        // Client events:
-        // _client.OnConnected += peer => {
-        //     _ui.DisplaySystem($"Connected to: {peer.Address}: {peer.Port}");
-        //     _ui.ShowPrompt();
-        // };
-        // _client.OnDisconnected += peer => {
-        //     _ui.DisplaySystem($"Disconnected from: {peer.Address}: {peer.Port}");
-        //     _ui.ShowPrompt();
-        // };
         _client.OnMessageReceived += (_peer, message) => {
             if (message.Type == MessageType.Text)
             {

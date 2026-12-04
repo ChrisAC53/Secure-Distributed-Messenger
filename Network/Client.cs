@@ -46,7 +46,7 @@ public class Client
     // TODO: delete once more confident in refactor
     // private TcpClient? _client;
     // private NetworkStream? _stream;
-    private readonly CancellationTokenSource _cancellationTokenSource = new();
+    // private readonly CancellationTokenSource _cancellationTokenSource = new();
 	private readonly RsaEncryption _rsaEncryption = new();
     public string Username { get; set; } = "User";
     private string? _target;
@@ -547,13 +547,32 @@ public class Client
 
     /// <summary>
     /// Add a peer to our dictionaries, potentially closing it or an existing connection.
-    ///
-    /// This returns false if the current peer is closed.
     /// </summary>
-    private bool InsertPeer(Peer peer)
+    private void InsertPeer(Peer peer)
     {
         // TODO: insert the peer into dictionaries, comparing the ID of whichever side initiated the connection
-        return false;
+    }
+
+    /// <summary>
+    /// Check if we have a peer with an ID.
+    /// </summary>
+    public bool HasPeerWithId(string id)
+    {
+        return _byIdLookup.ContainsKey(id);
+    }
+
+    /// <summary>
+    /// Remove a peer from our lookups.
+    /// </summary>
+    public void RemovePeer(Peer peer)
+    {
+        lock (_clientsLock)
+        {
+            if (_byIdLookup.TryGetValue(peer.Id, out var p2) && p2 == peer)
+                _byIdLookup.Remove(peer.Id);
+            if (_byNameLookup.TryGetValue(peer.Name, out p2) && p2 == peer)
+                _byNameLookup.Remove(peer.Id);
+        }
     }
 
     /// <summary>
