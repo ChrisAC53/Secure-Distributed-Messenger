@@ -98,7 +98,7 @@ public class Server
             {
                 //TODO create peer?
                 TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
-                RegisterPeer(client, false);
+                RegisterPeer(client, false, "");
             }
             catch (OperationCanceledException)
             {
@@ -114,11 +114,12 @@ public class Server
     /// <summary>
     /// Create a peer, wire event handlers, and begin event loops.
     /// </summary>
-    private void RegisterPeer(TcpClient client, bool locallyInit)
+    private void RegisterPeer(TcpClient client, bool locallyInit, string id)
     {
         var ep = client.Client.RemoteEndPoint as IPEndPoint;
         var peer = new Peer()
         {
+            Id = id,
             Client = client,
             Stream = client.GetStream(),
             Address = ep!.Address,
@@ -246,7 +247,7 @@ public class Server
     ///
     /// This should also invoke the OnClientConnected event so the client is made aware.
     /// </summary>
-    public async Task<bool> Connect(string host, int port)
+    public async Task<bool> Connect(string host, int port, string id = "")
     {
         TcpClient client = new();
         try { await client.ConnectAsync(host, port); }
@@ -255,7 +256,7 @@ public class Server
             Console.WriteLine(e.Message);
             return false;
         }
-        RegisterPeer(client, true); //TODO check if already connection previously?
+        RegisterPeer(client, true, id); //TODO check if already connection previously?
         return true;
     }
 
@@ -303,16 +304,13 @@ public class Server
     /// <summary>
     /// Augment the content of a PeerDiscovery message with the serialized peer information.
     /// </summary>
-    public string PeerDiscoveryContent(string username)
+    public void AugmentPeerDiscoveryContent(StringBuilder builder)
     {
-        string localId = ""; // TODO: get local ID
-        StringBuilder builder = new($"{username}:{localId}");
         lock (_clientsLock)
         {
             foreach (Peer peer in _clients)
                 builder.Append($"\n{peer.Id}:{peer.Address}:{peer.Port}");
         }
-        return builder.ToString();
     }
 
     /// <summary>

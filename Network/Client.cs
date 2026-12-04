@@ -482,10 +482,17 @@ public class Client
                 };
                 await SendTo(peer, keyExMsg);
             }
+            StringBuilder contentBuilder = new($"{Username}:{LocalPeerId}");
+            foreach (var room in _roomMembers.Keys)
+            {
+                contentBuilder.Append(':');
+                contentBuilder.Append(room);
+            }
+            server.AugmentPeerDiscoveryContent(contentBuilder);
             var peerDiscMsg = new Message()
             {
                 Type = MessageType.PeerDiscovery,
-                Content = server.PeerDiscoveryContent(Username)
+                Content = contentBuilder.ToString()
             };
             await SendTo(peer, peerDiscMsg);
         }
@@ -526,19 +533,26 @@ public class Client
             {
                 string[] lines = message.Content.Split('\n');
                 string[] fields = lines[0].Split(':');
-                if (fields.Length != 2)
+                if (fields.Length < 2)
                     throw new InvalidDataException();
                 string username = fields[0];
                 string id = fields[1];
                 peer.Name = username;
                 peer.Id = id;
                 InsertPeer(peer);
+                for (int i = 2; i < fields.Length; ++i)
+                {
+                    if (_roomMembers.TryGetValue(fields[i], out var members))
+                        members.Add(peer.Id);
+                }
                 for (int i = 1; i < lines.Length; ++i)
                 {
                     fields = lines[i].Split(':');
                     if (fields.Length != 3)
                         continue;
                     string peerId = fields[0];
+                    if (HasPeerWithId(peerId))
+                        continue;
                     if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out int port))
                         throw new InvalidDataException();
                     OnPeerDiscovered?.Invoke(peerId, addr, port);
