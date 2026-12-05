@@ -40,8 +40,8 @@ public class Server
 {
     private TcpListener? _listener;
     private readonly List<Peer> _clients = new();
-    private readonly object _clientsLock = new();
-    private CancellationTokenSource? _cancellationTokenSource;
+    private readonly Lock _clientsLock = new();
+    private CancellationTokenSource _cancellationTokenSource = new();
 
     // Events: invoke these with OnXxx?.Invoke(...) when something happens
     // Program.cs subscribes with: server.OnXxx += (args) => { ... };
@@ -169,43 +169,26 @@ public class Server
     }
 
     /// <summary>
-    /// Send a message to all connected clients (broadcast).
-    ///
-    /// TODO: test
-    /// 1. Serialize the message to JSON using JsonSerializer.Serialize
-    /// 2. Convert to bytes using Encoding.UTF8.GetBytes
-    /// 3. Create a 4-byte length prefix using BitConverter.GetBytes
-    /// 4. Get a copy of _clients (with proper locking)
-    /// 5. For each connected client:
-    ///    a. Get the NetworkStream
-    ///    b. Write the length prefix (4 bytes)
-    ///    c. Write the payload
-    /// 6. Handle exceptions for individual clients (don't stop broadcast)
+    /// Send hearbeat messages periodically to keep our connections open.
     /// </summary>
-    public void Broadcast(Message message)
+    public async Task HeartbeatLoop(TimeSpan heartbeatInterval)
     {
-        // TODO: we probably need this for heartbeats and room changes, but it
-        // should be as simple as just iterating through our list
-        // TODO: do we need encryption on those messages?
-        var msgJson = JsonSerializer.Serialize(message);
-        var bytes = Encoding.UTF8.GetBytes(msgJson);
-        var lenBytes = BitConverter.GetBytes(bytes.Length);
-        lock (_clientsLock)
+        List<Task> tasks = [];
+
+        while (!_cancellationTokenSource.IsCancellationRequested)
         {
-            foreach (Peer c in _clients)
+            Task delay = Task.Delay(heartbeatInterval);
+            lock (_clientsLock)
             {
-                try
+                var msg = new Message() { Type = MessageType.Heartbeat };
+                foreach (Peer peer in _clients)
                 {
-                    var s = c.Stream!;
-                    s.Write(lenBytes, 0, 4);
-                    s.Write(bytes, 0, bytes.Length);
+                    tasks.Add(peer.Send(msg));
                 }
-                catch (ObjectDisposedException)
-                {
-                    RemovePeer(c);
-                }
-                catch (IOException) { }
             }
+            await Task.WhenAll(tasks);
+            tasks.Clear();
+            await delay;
         }
     }
 

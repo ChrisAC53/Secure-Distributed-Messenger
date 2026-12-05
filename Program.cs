@@ -70,6 +70,7 @@ class Program
         _ui.WriteColoredLine("============================");
 
         _client.LocalPeerId = _peerDiscovery.LocalPeerId;
+        _ = _server.HeartbeatLoop(_heartbeatMonitor.HeartbeatInterval);
 
         // 1. Create Server for incoming connections
         // 2. Create Client for outgoing connection
