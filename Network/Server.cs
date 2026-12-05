@@ -142,6 +142,14 @@ public class Server
         }
     }
 
+    public List<Peer> GetPeers()
+    {
+        lock (_clientsLock)
+        {
+            return new List<Peer>(_clients);
+        }
+    }
+
     /// <summary>
     /// Connect to an endpoint, create a peer, and add it to the peer list.
     ///

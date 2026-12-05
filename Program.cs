@@ -55,6 +55,7 @@ class Program
     private static Server _server = new();
     private static Client _client = new();
     private static ConsoleUI _ui = new();
+    private static MessageHistory _history = new(_ui);
 
     // Sprint 3 additions:
     // TODO: assess if peer discovery should be owned by the server
@@ -98,6 +99,7 @@ class Program
             {
                 _ui.DisplayMessage(message);
                 _ui.ShowPrompt();
+                _history.SaveMessage(message);
             }
         };
 
@@ -156,7 +158,6 @@ class Program
                 peer.Stop();
             }
         };
-
 
         Console.WriteLine("Type /help for available commands");
         Console.WriteLine();
@@ -225,11 +226,21 @@ class Program
                     case CommandType.User:
                         _client.Username = command.Args![0];
                         break;
-                    case CommandType.Peers: //TODO
-                        _ui.WriteColoredLine("/peers not implemented until Sprint 3.");
+                    case CommandType.Peers:
+                        var peersList = _server.GetPeers();
+                        if (!peersList.Any())
+                        {
+                            _ui.WriteColoredLine("No Connected Peers");
+                            break;
+                        }
+                        _ui.WriteColoredLine("Connected Peers:");
+                        foreach (Peer p in peersList)
+                        {
+                            _ui.WriteColoredLine($"{p.Name} ({p.Address})");
+                        }
                         break;
-                    case CommandType.History: //TODO
-                        _ui.WriteColoredLine("/history not implemented until Sprint 3.");
+                    case CommandType.History:
+                        _history.ShowHistory();
                         break;
                     case CommandType.Quit:
                         running = false;
