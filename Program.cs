@@ -106,8 +106,8 @@ class Program
         //PeerDiscovery Events:
         _peerDiscovery.OnPeerDiscovered += peer =>
         {
-            _ = _server.Connect(peer.Address!.ToString(), peer.Port);
-            //TODO
+            if (!_client.HasPeerWithId(peer.Id))
+                _ = _server.Connect(peer.Address!.ToString(), peer.Port, peer.Id);
         };
 //         _peerDiscovery.OnPeerLost += peer =>
 //         {
