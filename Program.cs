@@ -109,12 +109,12 @@ class Program
             _ = _server.Connect(peer.Address!.ToString(), peer.Port);
             //TODO
         };
-        _peerDiscovery.OnPeerLost += peer =>
-        {
-            _heartbeatMonitor.StopMonitoring(peer);
-
-            //TODO
-        };
+//         _peerDiscovery.OnPeerLost += peer =>
+//         {
+//             _heartbeatMonitor.StopMonitoring(peer);
+//
+//             //TODO
+//         };
 
         //HeartbeatMonitor Events:
         _heartbeatMonitor.OnHeartbeatReceived += (peer, currTime) =>
@@ -128,14 +128,15 @@ class Program
             //     _reconnectionPolicy.ResetAttempts(peerId);
             // }
         };
-        _heartbeatMonitor.OnConnectionFailed += peerId =>
+        _heartbeatMonitor.OnConnectionFailed += peer =>
         {
-            if (_client.HasPeerWithId(peerId))
-            {
-                var peer = _client.GetPeer(peerId)!;
-                peer.Client = null;
-                _ = _reconnectionPolicy.TryReconnect(peer);
-            }
+            _ = _reconnectionPolicy.TryReconnect(peer);
+            peer.Stop();
+            // if (_client.HasPeerWithId(peerId))
+            // {
+            //     var peer = _client.GetPeer(peerId)!;
+            //     _ = _reconnectionPolicy.TryReconnect(peer);
+            // }
         };
 
         //ReconnectionPolicy Events:
@@ -242,7 +243,7 @@ class Program
                         break;
                     case CommandType.Peers:
                         var peersList = _server.GetPeers();
-                        if (!peersList.Any())
+                        if (peersList.Count == 0 && !_reconnectionPolicy.ZombieConnections.Any())
                         {
                             _ui.WriteColoredLine("No Connected Peers");
                             break;
@@ -250,7 +251,11 @@ class Program
                         _ui.WriteColoredLine("Connected Peers:");
                         foreach (Peer p in peersList)
                         {
-                            _ui.WriteColoredLine($"{p.Name} ({p.Address})");
+                            _ui.WriteColoredLine($"{p.Id}: {p.Name} ({p.Address})");
+                        }
+                        foreach (Peer p in _reconnectionPolicy.ZombieConnections)
+                        {
+                            _ui.WriteColoredLine($"{p.Id}: {p.Name} ({p.Address}, disconnected)");
                         }
                         break;
                     case CommandType.History:

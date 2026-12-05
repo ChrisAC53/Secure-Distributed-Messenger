@@ -38,7 +38,8 @@ namespace SecureMessenger.Network;
 /// </summary>
 public class ReconnectionPolicy
 {
-    private readonly ConcurrentDictionary<string, int> _attemptCount = new();
+    // private readonly ConcurrentDictionary<string, int> _attemptCount = new();
+    private readonly ConcurrentDictionary<Peer, int> _zombies = [];
     private readonly Server _server;
 
     private const int MaxAttempts = 5;
@@ -48,6 +49,8 @@ public class ReconnectionPolicy
     public event Action<string, int>? OnReconnectAttempt;   // peerId, attemptNumber
     public event Action<string>? OnReconnectSuccess;
     public event Action<string>? OnReconnectFailed;
+
+    public IEnumerable<Peer> ZombieConnections => _zombies.Keys;
 
     public ReconnectionPolicy(Server server)
     {
@@ -81,8 +84,12 @@ public class ReconnectionPolicy
     /// </summary>
     public async Task<bool> TryReconnect(Peer peer)
     {
+        if (peer.Id == "")
+            return false;
+        _zombies.TryAdd(peer, 0);
         //curr attempt is value of peer.Id or 0 if no attempts have been made previously
-        int currAttempt = this._attemptCount.AddOrUpdate(peer.Id, 1, (_, value) => value + 1);
+        // int currAttempt = this._attemptCount.AddOrUpdate(peer.Id, 1, (_, value) => value + 1);
+        int currAttempt = ++peer.ReconnectAttempts;
 
         while(currAttempt <= MaxAttempts)
         {
@@ -94,7 +101,8 @@ public class ReconnectionPolicy
             if (await _server.Connect(peer.Address!.ToString(), peer.Port))
             {
                 Console.WriteLine($"Successfully reconnect to {peer.Id}");
-                ResetAttempts(peer.Id);
+                // ResetAttempts(peer.Id);
+                _zombies.Remove(peer, out _);
                 OnReconnectSuccess?.Invoke(peer.Id);
                 return true;
             } else
@@ -107,29 +115,29 @@ public class ReconnectionPolicy
         OnReconnectFailed?.Invoke(peer.Id);
         return false;
     }
-
-    /// <summary>
-    /// Reset attempt count for a peer.
-    /// Call this after a successful connection.
-    ///
-    /// TODO: test
-    /// 1. Remove the peer's entry from _attemptCount using TryRemove
-    /// </summary>
-    public void ResetAttempts(string peerId)
-    {
-        this._attemptCount.TryRemove(peerId, out _);
-    }
-
-    /// <summary>
-    /// Get current attempt count for a peer.
-    ///
-    /// TODO: test
-    /// 1. Try to get value from _attemptCount using TryGetValue
-    /// 2. Return the count, or 0 if not found
-    /// </summary>
-    public int GetAttemptCount(string peerId)
-    {
-        int value;
-        return this._attemptCount.TryGetValue(peerId, out value) ? value : 0;
-    }
+// TODO: delete (these fields are on the Peer)
+//     /// <summary>
+//     /// Reset attempt count for a peer.
+//     /// Call this after a successful connection.
+//     ///
+//     /// TODO: test
+//     /// 1. Remove the peer's entry from _attemptCount using TryRemove
+//     /// </summary>
+//     public void ResetAttempts(string peerId)
+//     {
+//         this._attemptCount.TryRemove(peerId, out _);
+//     }
+//
+//     /// <summary>
+//     /// Get current attempt count for a peer.
+//     ///
+//     /// TODO: test
+//     /// 1. Try to get value from _attemptCount using TryGetValue
+//     /// 2. Return the count, or 0 if not found
+//     /// </summary>
+//     public int GetAttemptCount(string peerId)
+//     {
+//         int value; //TODO I don't think this method is used literally anywhere??
+//         return this._attemptCount.TryGetValue(peerId, out value) ? value : 0;
+//     }
 }
