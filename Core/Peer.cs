@@ -123,8 +123,8 @@ public class Peer
 
         try
         {
-            Stream!.Write(bytes_len, 0, 4);
-            Stream!.Write(bytes_msg, 0, len);
+            await Stream!.WriteAsync(bytes_len, 0, 4, TokenSource.Token);
+            await Stream!.WriteAsync(bytes_msg, 0, len, TokenSource.Token);
         }
         catch (IOException)
         {
