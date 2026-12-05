@@ -16,7 +16,6 @@
 
 ### Prerequisites
 - .NET 9.0
-- [List all required software]
 
 ### Building
 ```
@@ -30,10 +29,7 @@ dotnet run
 ```
 
 ### Command Line Arguments
-| Argument | Description | Default |
-|----------|-------------|---------|
-| | | |
-TODO
+None
 ---
 
 ## Application Commands
@@ -110,11 +106,10 @@ Peer A                          Peer B
 ### Peer Discovery Protocol
 When user starts running messenger program, a PeerDiscovery instance is created
 which handles discovering peers through broadcasting/connecting over UDP and is
-started when user input's '\listen' command (i.e. starts the server). Every 5
-seconds, a 'PeerDiscovery' message is broadcasted to all hosts on the local
+started when user input's `/listen` command (i.e. starts the server). Every 5
+seconds, a `PeerDiscovery` message is broadcasted to all hosts on the local
 network. If a user recieves a discovery message over the UDP client and doesn't
-already know the peer, the OnPeerDiscovered event is invoked ==
-[Describe UDP broadcast format and discovery process]
+already know the peer, the OnPeerDiscovered event is invoked
 
 #### Broadcast Message Format
 ```
@@ -202,14 +197,13 @@ The `/msg` command sets a target for messages. `/msg cafebabe` messages a peer b
 Any additional arguments to `/msg` will be sent to the target, and any messages typed after the `/msg` use will send to the selected target.
 
 ### Viewing Peer Status
-[Instructions for checking peer status]
+You can use `/peers` to see a list of peers, as well as their statuses.
 
 ### Troubleshooting
 | Problem | Solution |
 |---------|----------|
-| Cannot connect to peer | [Check firewall, verify IP/port] |
-| Messages not sending | [Check connection status] |
-| | |
+| Cannot connect to peer | Verify peer address and port, ensure a connection can be established |
+| Messages not sending | Ensure peer connection with `/peers` |
 
 ---
 
