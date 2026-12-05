@@ -59,9 +59,7 @@ class Program
     private static MessageHistory _history = new(_ui);
 
     // Sprint 3 additions:
-    // TODO: assess if peer discovery should be owned by the server
     private static PeerDiscovery _peerDiscovery = new();
-    // TODO: move heartbeat monitor to the server
     private static HeartbeatMonitor _heartbeatMonitor = new();
     private static ReconnectionPolicy _reconnectionPolicy = new(_server);
 
@@ -129,9 +127,11 @@ class Program
         };
         _heartbeatMonitor.OnConnectionFailed += peerId =>
         {
-
-            //TODO peer has timed out so unconnect it
-            //TODO
+            if (_client.HasPeerWithId(peerId))
+            {
+                var peer = _client.GetPeer(peerId)!;
+                _ = _reconnectionPolicy.TryReconnect(peer);
+            }
         };
 
         //ReconnectionPolicy Events:
