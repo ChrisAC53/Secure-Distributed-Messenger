@@ -133,6 +133,7 @@ class Program
             if (_client.HasPeerWithId(peerId))
             {
                 var peer = _client.GetPeer(peerId)!;
+                peer.Client = null;
                 _ = _reconnectionPolicy.TryReconnect(peer);
             }
         };
