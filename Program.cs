@@ -94,8 +94,9 @@ class Program
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
-        _client.OnMessageReceived += (_peer, message) =>
+        _client.OnMessageReceived += (peer, message) =>
         {
+            _reconnectionPolicy.ResetAttempts(peer.Id);
             if (message.Type == MessageType.Text)
             {
                 _ui.DisplayMessage(message);
@@ -136,7 +137,8 @@ class Program
         };
         _heartbeatMonitor.OnConnectionFailed += peer =>
         {
-            _ = _reconnectionPolicy.TryReconnect(peer);
+            if (peer.Id != _client.LocalPeerId)
+                _ = _reconnectionPolicy.TryReconnect(peer);
             peer.Stop();
             // if (_client.HasPeerWithId(peerId))
             // {
@@ -146,30 +148,30 @@ class Program
         };
 
         //ReconnectionPolicy Events:
-        _reconnectionPolicy.OnReconnectAttempt += (peerId, attempt) =>
-        {
-            if (_client.HasPeerWithId(peerId))
-            {
-                var peer = _client.GetPeer(peerId)!;
-                peer.ReconnectAttempts = attempt;
-            }
-        };
-        _reconnectionPolicy.OnReconnectSuccess += peerId =>
-        {
-            if (_client.HasPeerWithId(peerId))
-            {
-                var peer = _client.GetPeer(peerId)!;
-                peer.ReconnectAttempts = 0;
-            }
-        };
-        _reconnectionPolicy.OnReconnectFailed += peerId =>
-        {
-            if (_client.HasPeerWithId(peerId))
-            {
-                var peer = _client.GetPeer(peerId)!;
-                peer.Stop();
-            }
-        };
+        // _reconnectionPolicy.OnReconnectAttempt += (peerId, attempt) =>
+        // {
+        //     if (_client.HasPeerWithId(peerId))
+        //     {
+        //         var peer = _client.GetPeer(peerId)!;
+        //         peer.ReconnectAttempts = attempt;
+        //     }
+        // };
+        // _reconnectionPolicy.OnReconnectSuccess += peerId =>
+        // {
+        //     if (_client.HasPeerWithId(peerId))
+        //     {
+        //         var peer = _client.GetPeer(peerId)!;
+        //         peer.ReconnectAttempts = 0;
+        //     }
+        // };
+        // _reconnectionPolicy.OnReconnectFailed += peerId =>
+        // {
+        //     if (_client.HasPeerWithId(peerId))
+        //     {
+        //         var peer = _client.GetPeer(peerId)!;
+        //         peer.Stop();
+        //     }
+        // };
 
         Console.WriteLine("Type /help for available commands");
         Console.WriteLine();
@@ -228,6 +230,7 @@ class Program
                             if (success)
                             {
                                 _server.Start(port);
+                                _client.LocalPort = port;
                                 try
                                 {
                                     _peerDiscovery.Start(port);

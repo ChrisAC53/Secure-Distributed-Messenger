@@ -200,7 +200,8 @@ public class Server
         lock (_clientsLock)
         {
             foreach (Peer peer in _clients)
-                builder.Append($"\n{peer.Id};{peer.Address};{peer.Port}");
+                if (peer.Port != 0)
+                    builder.Append($"\n{peer.Id};{peer.Address};{peer.Port}");
         }
     }
 

@@ -385,7 +385,7 @@ public class Client
                     if (fields.Length < 3)
                         throw new InvalidDataException();
                     if (!Int32.TryParse(fields[2], out int port))
-                        Console.WriteLine("invalid port");
+                        throw new InvalidDataException();
                     string username = fields[0];
                     string id = fields[1];
                     peer.Name = username;
@@ -484,7 +484,7 @@ public class Client
     /// </summary>
     public bool HasPeerWithId(string id)
     {
-        return _byIdLookup.ContainsKey(id);
+        return id == LocalPeerId || _byIdLookup.ContainsKey(id);
     }
 
     /// <summary>
