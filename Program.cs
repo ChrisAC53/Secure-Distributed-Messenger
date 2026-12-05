@@ -7,6 +7,7 @@
 // (Continue enhancing in Sprints 2 & 3)
 //
 
+using System.Net.Sockets;
 using SecureMessenger.Core;
 using SecureMessenger.Network;
 using SecureMessenger.Security;
@@ -80,7 +81,6 @@ class Program
         // Server events:
         _server.OnClientConnected += peer => {
             _heartbeatMonitor.StartMonitoring(peer.Id);
-            _peerDiscovery.Start(_server.Port);
             peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
             peer.OnMessageReceived += (peer, message) =>
             {
@@ -217,6 +217,16 @@ class Program
                             if (success)
                             {
                                 _server.Start(port);
+                                try
+                                {
+                                    _peerDiscovery.Start(port);
+                                    _ui.WriteColoredLine($"Server listening on port {port} and peer discovery active");
+                                }
+                                catch (SocketException e)
+                                {
+                                    _ui.WriteColoredLine($"Server listening on port {port}, peer discovery inactive due to: {e.Message}");
+                                }
+                                _heartbeatMonitor.Start();
                             }
                             else
                             {
