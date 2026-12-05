@@ -101,7 +101,7 @@ class Program
         _peerDiscovery.OnPeerLost += peer =>
         {
             _heartbeatMonitor.StopMonitoring(peer.Id);
-            
+
             //TODO
         };
 
@@ -142,7 +142,7 @@ class Program
                 var peer = _client.GetPeer(peerId)!;
                 peer.Stop();
             }
-        };    
+        };
 
 
         Console.WriteLine("Type /help for available commands");
@@ -251,7 +251,7 @@ class Program
                         {
                             _ui.WriteColoredLine("Cannot message non-joined target.");
                         }
-                        if (command.Args.Length >= 2) //Has optional argument of [msg]
+                        else if (command.Args.Length >= 2) //Has optional argument of [msg]
                         {
                             await _client.Send(new Message() { Content = command.Args![1] });
                         }
