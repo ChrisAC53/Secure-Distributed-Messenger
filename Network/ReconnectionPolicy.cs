@@ -48,8 +48,6 @@ public class ReconnectionPolicy
     public event Action<string, int>? OnReconnectAttempt;   // peerId, attemptNumber
     public event Action<string>? OnReconnectSuccess;
     public event Action<string>? OnReconnectFailed;
-    public event Action<string>? OnReconnectAWOL; //TODO name?
-    //TODO event handling for these bitches ^
 
     public ReconnectionPolicy(Server server)
     {
@@ -93,7 +91,7 @@ public class ReconnectionPolicy
             int delay = Math.Min((InitialDelayMs * (1 << (currAttempt - 1))), MaxDelayMs);
 
             //If successfully reconnected
-            if (await _server.Connect(peer.Address!.ToString(), peer.Port))//TODO may need to be refactor this to server
+            if (await _server.Connect(peer.Address!.ToString(), peer.Port))
             {
                 Console.WriteLine($"Successfully reconnect to {peer.Id}");
                 ResetAttempts(peer.Id);
@@ -102,12 +100,11 @@ public class ReconnectionPolicy
             } else
             {
                 Console.WriteLine($"Reconnection attempt for peer {peer.Id} failed");
-                OnReconnectFailed?.Invoke(peer.Id);
                 await Task.Delay(delay);
             }
         }
         Console.WriteLine($"Max reconnection attempts met for {peer.Id}, reconnection failed");
-        OnReconnectAWOL?.Invoke(peer.Id);
+        OnReconnectFailed?.Invoke(peer.Id);
         return false;
     }
 

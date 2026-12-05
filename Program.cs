@@ -80,6 +80,7 @@ class Program
             _heartbeatMonitor.StartMonitoring(peer.Id);
             peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
             peer.OnDisconnected += _client.RemovePeer;
+            peer.OnDisconnected += _ => peer.Dispose();
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
@@ -100,6 +101,7 @@ class Program
         _peerDiscovery.OnPeerLost += peer =>
         {
             _heartbeatMonitor.StopMonitoring(peer.Id);
+            
             //TODO
         };
 
@@ -111,11 +113,10 @@ class Program
                 var peer = _client.GetPeer(peerId)!;
                 peer.LastSeen = currTime;
             }
-            //TODO peer update last seen
-            //TODO
         };
         _heartbeatMonitor.OnConnectionFailed += peerId =>
         {
+
             //TODO peer has timed out so unconnect it
             //TODO
         };
@@ -123,6 +124,11 @@ class Program
         //ReconnectionPolicy Events:
         _reconnectionPolicy.OnReconnectAttempt += (peerId, attempt) =>
         {
+            if (_client.HasPeerWithId(peerId))
+            {
+                var peer = _client.GetPeer(peerId)!;
+                peer.ReconnectAttempts = attempt;
+            }
             //TODO
         };
         _reconnectionPolicy.OnReconnectSuccess += peerId =>
@@ -131,12 +137,12 @@ class Program
         };
         _reconnectionPolicy.OnReconnectFailed += peerId =>
         {
-            //TODO don't really know what were supposed to do here. Who tf cares
-        };
-        _reconnectionPolicy.OnReconnectAWOL += peerId =>
-        {
-            //TODO remove peer
-        };
+            if (_client.HasPeerWithId(peerId))
+            {
+                var peer = _client.GetPeer(peerId)!;
+                peer.Stop();
+            }
+        };    
 
 
         Console.WriteLine("Type /help for available commands");
