@@ -385,7 +385,7 @@ public class Client
                     if (fields.Length < 3)
                         throw new InvalidDataException();
                     if (!Int32.TryParse(fields[3], out int port))
-                        throw new InvalidDataException();
+                        Console.WriteLine("invalid port");
                     string username = fields[0];
                     string id = fields[1];
                     peer.Name = username;
