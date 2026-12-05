@@ -183,8 +183,8 @@ public class MessageHistory
     /// </summary>
     public void ShowHistory(int limit = 50)
     {
-        var history = GetHistory(limit).Reverse();
         _ui.WriteColoredLine($"--- Message History (last `{limit}` messages) ---");
+        var history = GetHistory(limit).Reverse();
         foreach (Message m in history) {
             _ui.WriteColoredLine(m.ToString());
         }
