@@ -116,62 +116,18 @@ class Program
             if (!_client.HasPeerWithId(peer.Id))
                 _ = _server.Connect(peer.Address!.ToString(), peer.Port, peer.Id);
         };
-//         _peerDiscovery.OnPeerLost += peer =>
-//         {
-//             _heartbeatMonitor.StopMonitoring(peer);
-//
-//             //TODO
-//         };
 
         //HeartbeatMonitor Events:
         _heartbeatMonitor.OnHeartbeatReceived += (peer, currTime) =>
         {
             peer.LastSeen = currTime;
-            // _reconnectionPolicy.ResetAttempts(peer);
-            // if (_client.HasPeerWithId(peerId))
-            // {
-            //     var peer = _client.GetPeer(peerId)!;
-            //     peer.LastSeen = currTime;
-            //     _reconnectionPolicy.ResetAttempts(peerId);
-            // }
+            _reconnectionPolicy.ResetAttempts(peer.Id);
         };
         _heartbeatMonitor.OnConnectionFailed += peer =>
         {
             if (peer.Id != _client.LocalPeerId)
                 _ = _reconnectionPolicy.TryReconnect(peer);
-            peer.Stop();
-            // if (_client.HasPeerWithId(peerId))
-            // {
-            //     var peer = _client.GetPeer(peerId)!;
-            //     _ = _reconnectionPolicy.TryReconnect(peer);
-            // }
         };
-
-        //ReconnectionPolicy Events:
-        // _reconnectionPolicy.OnReconnectAttempt += (peerId, attempt) =>
-        // {
-        //     if (_client.HasPeerWithId(peerId))
-        //     {
-        //         var peer = _client.GetPeer(peerId)!;
-        //         peer.ReconnectAttempts = attempt;
-        //     }
-        // };
-        // _reconnectionPolicy.OnReconnectSuccess += peerId =>
-        // {
-        //     if (_client.HasPeerWithId(peerId))
-        //     {
-        //         var peer = _client.GetPeer(peerId)!;
-        //         peer.ReconnectAttempts = 0;
-        //     }
-        // };
-        // _reconnectionPolicy.OnReconnectFailed += peerId =>
-        // {
-        //     if (_client.HasPeerWithId(peerId))
-        //     {
-        //         var peer = _client.GetPeer(peerId)!;
-        //         peer.Stop();
-        //     }
-        // };
 
         Console.WriteLine("Type /help for available commands");
         Console.WriteLine();
