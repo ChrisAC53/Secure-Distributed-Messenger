@@ -245,12 +245,22 @@ class Program
                         if (!peersList.Any())
                         {
                             _ui.WriteColoredLine("No Connected Peers");
-                            break;
                         }
-                        _ui.WriteColoredLine("Connected Peers:");
-                        foreach (Peer p in peersList)
+                        else
                         {
-                            _ui.WriteColoredLine($"{p.Name} ({p.Address})");
+                            _ui.WriteColoredLine("Known Peers:");
+                            foreach (Peer peer in peersList)
+                            {
+                                _ui.WriteColoredLine($"{peer.Name} ({peer.Address})");
+                                if (peer.IsConnected) //Peer is alive
+                                {
+                                    _ui.WriteColoredLine($"\tStatus: Alive, Last Seen: {peer.LastSeen}");
+                                } else //Peer is potentially dead, but still attempting reconnection
+                                {
+                                    _ui.WriteColoredLine($"\tStatus: Potentially Dead, Last Seen: {peer.LastSeen}");
+                                    _ui.WriteColoredLine($"Currently on Attempt #{peer.ReconnectAttempts} with last attempt at {peer.LastReconnectAttempt}");
+                                }
+                            }
                         }
                         break;
                     case CommandType.History:
