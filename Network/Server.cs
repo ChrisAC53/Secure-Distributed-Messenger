@@ -209,7 +209,7 @@ public class Server
         lock (_clientsLock)
         {
             foreach (Peer peer in _clients)
-                builder.Append($"\n{peer.Id}:{peer.Address}:{peer.Port}");
+                builder.Append($"\n{peer.Id};{peer.Address};{peer.Port}");
         }
     }
 

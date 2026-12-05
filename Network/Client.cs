@@ -319,10 +319,10 @@ public class Client
                 };
                 await SendTo(peer, keyExMsg);
             }
-            StringBuilder contentBuilder = new($"{Username}:{LocalPeerId}");
+            StringBuilder contentBuilder = new($"{Username};{LocalPeerId}");
             foreach (var room in _roomMembers.Keys)
             {
-                contentBuilder.Append(':');
+                contentBuilder.Append(';');
                 contentBuilder.Append(room);
             }
             server.AugmentPeerDiscoveryContent(contentBuilder);
@@ -370,7 +370,7 @@ public class Client
                 try
                 {
                     string[] lines = message.Content.Split('\n');
-                    string[] fields = lines[0].Split(':');
+                    string[] fields = lines[0].Split(';');
                     if (fields.Length < 2)
                         throw new InvalidDataException();
                     string username = fields[0];
@@ -388,7 +388,7 @@ public class Client
                     }
                     for (int i = 1; i < lines.Length; ++i)
                     {
-                        fields = lines[i].Split(':');
+                        fields = lines[i].Split(';');
                         if (fields.Length != 3)
                             continue;
                         string peerId = fields[0];
