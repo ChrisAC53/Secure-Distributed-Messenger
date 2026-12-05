@@ -83,9 +83,8 @@ public class Client
     }
 
     /// <summary>
-    /// Send a message to the server.
+    /// Send a message to a target.
     ///
-    /// TODO: Implement the following:
     /// 1. Check if connected - if not, log error and return
     /// 2. Serialize the message to JSON using JsonSerializer.Serialize
     /// 3. Convert to bytes using Encoding.UTF8.GetBytes
@@ -234,8 +233,6 @@ public class Client
     /// </summary>
     public bool SetTarget(string target)
     {
-        // TODO: this should check our named members instead of session keys
-        // if we're already listening then we don't need to reexchange keys
         lock (_clientsLock)
         {
             if (target[0] == '@' && _byNameLookup.ContainsKey(target[1..]))
@@ -373,7 +370,6 @@ public class Client
     /// </summary>
     private void HandleValidIncomingMessage(Peer peer, Message message)
     {
-        // TODO: implement
         // - For a PeerDiscovery message, we should:
         //   - Validate its signature and decrypt it
         //   - Invoke an event to notify the server that we have new endpoints
