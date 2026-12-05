@@ -492,6 +492,11 @@ public class Client
                 peer.Stop();
                 return;
             }
+            if (!_rsaEncryption.Signer.VerifyMessage(message, message.PublicKey))
+            {
+                // you aren't who you say you are >:(
+                return;
+            }
             peer.PublicKey = message.PublicKey;
             if (peer.LocallyInitiated)
             {
