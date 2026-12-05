@@ -113,7 +113,16 @@ public class Client
                         List<Task> tasks = [];
                         foreach (var peerId in peers)
                             if (_byIdLookup.TryGetValue(peerId, out var peer))
-                                tasks.Add(SendTo(peer, message));
+                            {
+                                var copy = new Message()
+                                {
+                                    Type = message.Type,
+                                    Sender = message.Sender,
+                                    Content = message.Content,
+                                    TargetPeerId = peerId,
+                                };
+                                tasks.Add(SendTo(peer, copy));
+                            }
                         return Task.WhenAll(tasks);
                     }
                     break;
@@ -162,16 +171,17 @@ public class Client
         {
             if (_roomMembers.TryAdd(name, []))
             {
-                var message = new Message()
-                {
-                    Type = MessageType.RoomChange,
-                    Content = "+" + name[1..]
-                };
                 List<Task> tasks = [];
                 foreach (var peer in _byIdLookup.Values)
                 {
+                    var message = new Message()
+                    {
+                        Type = MessageType.RoomChange,
+                        Content = "+" + name[1..]
+                    };
                     tasks.Add(SendTo(peer, message));
                 }
+                return Task.WhenAll(tasks);
             }
         }
         return Task.CompletedTask;
@@ -198,14 +208,14 @@ public class Client
         }
         if (left)
         {
-            var message = new Message()
-            {
-                Type = MessageType.RoomChange,
-                Content = "-" + name[1..]
-            };
             List<Task> tasks = [];
             lock (_clientsLock)
             {
+                var message = new Message()
+                {
+                    Type = MessageType.RoomChange,
+                    Content = "-" + name[1..]
+                };
                 foreach (var peerId in members!)
                     if (_byIdLookup.TryGetValue(peerId, out var peer))
                         tasks.Add(SendTo(peer, message));
@@ -466,6 +476,7 @@ public class Client
                         return;
                     }
                     idMatch.Stop();
+                    _byIdLookup[peer.Id] = peer;
                 }
             }
             else
