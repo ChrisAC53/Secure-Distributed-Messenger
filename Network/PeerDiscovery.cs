@@ -169,7 +169,6 @@ public class PeerDiscovery
 
         var peer = new Peer();
         peer.Id = peerId;
-        peer.Address = senderAddress;
         peer.Port = port;
         peer.LastSeen = DateTime.Now;
         if (!_knownPeers.ContainsKey(peerId))

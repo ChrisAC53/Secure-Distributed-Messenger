@@ -113,8 +113,8 @@ class Program
         //PeerDiscovery Events:
         _peerDiscovery.OnPeerDiscovered += peer =>
         {
-            if (!_client.HasPeerWithId(peer.Id))
-                _ = _server.Connect(peer.Address!.ToString(), peer.Port, peer.Id);
+            _ = _server.Connect(peer.Address!.ToString(), peer.Port);
+            //TODO
         };
 
         //HeartbeatMonitor Events:
