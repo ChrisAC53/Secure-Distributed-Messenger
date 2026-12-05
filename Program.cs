@@ -70,6 +70,7 @@ class Program
 
         _client.LocalPeerId = _peerDiscovery.LocalPeerId;
         _ = _server.HeartbeatLoop(_heartbeatMonitor.HeartbeatInterval);
+        _heartbeatMonitor.Start();
 
         // 1. Create Server for incoming connections
         // 2. Create Client for outgoing connection
@@ -78,13 +79,13 @@ class Program
 
         // Server events:
         _server.OnClientConnected += peer => {
-            _heartbeatMonitor.StartMonitoring(peer.Id);
+            _heartbeatMonitor.StartMonitoring(peer);
             peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
             peer.OnMessageReceived += (peer, message) =>
             {
                 if (message.Type == MessageType.Heartbeat)
                 {
-                    _heartbeatMonitor.RecordHeartbeat(peer.Id);
+                    _heartbeatMonitor.RecordHeartbeat(peer);
                 }
             };
             peer.OnDisconnected += _client.RemovePeer;
@@ -110,20 +111,22 @@ class Program
         };
         _peerDiscovery.OnPeerLost += peer =>
         {
-            _heartbeatMonitor.StopMonitoring(peer.Id);
+            _heartbeatMonitor.StopMonitoring(peer);
 
             //TODO
         };
 
         //HeartbeatMonitor Events:
-        _heartbeatMonitor.OnHeartbeatReceived += (peerId, currTime) =>
+        _heartbeatMonitor.OnHeartbeatReceived += (peer, currTime) =>
         {
-            if (_client.HasPeerWithId(peerId))
-            {
-                var peer = _client.GetPeer(peerId)!;
-                peer.LastSeen = currTime;
-                _reconnectionPolicy.ResetAttempts(peerId);
-            }
+            peer.LastSeen = currTime;
+            // _reconnectionPolicy.ResetAttempts(peer);
+            // if (_client.HasPeerWithId(peerId))
+            // {
+            //     var peer = _client.GetPeer(peerId)!;
+            //     peer.LastSeen = currTime;
+            //     _reconnectionPolicy.ResetAttempts(peerId);
+            // }
         };
         _heartbeatMonitor.OnConnectionFailed += peerId =>
         {
@@ -226,7 +229,6 @@ class Program
                                 {
                                     _ui.WriteColoredLine($"Server listening on port {port}, peer discovery inactive due to: {e.Message}");
                                 }
-                                _heartbeatMonitor.Start();
                             }
                             else
                             {

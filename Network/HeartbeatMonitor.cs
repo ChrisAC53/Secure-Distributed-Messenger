@@ -31,13 +31,13 @@ namespace SecureMessenger.Network;
 /// </summary>
 public class HeartbeatMonitor
 {
-    private readonly ConcurrentDictionary<string, DateTime> _lastHeartbeat = new();
+    private readonly ConcurrentDictionary<Peer, DateTime> _lastHeartbeat = new();
     private CancellationTokenSource? _cancellationTokenSource;
     private readonly TimeSpan _heartbeatInterval = TimeSpan.FromSeconds(5);
     private readonly TimeSpan _timeout = TimeSpan.FromSeconds(15);
 
-    public event Action<string>? OnConnectionFailed;
-    public event Action<string, DateTime>? OnHeartbeatReceived;
+    public event Action<Peer>? OnConnectionFailed;
+    public event Action<Peer, DateTime>? OnHeartbeatReceived;
 
     /// <summary>
     /// The interval at which heartbeats should be sent.
@@ -65,7 +65,7 @@ public class HeartbeatMonitor
     /// TODO: test
     /// 1. Record current time as the peer's last heartbeat
     /// </summary>
-    public void StartMonitoring(string peerId)
+    public void StartMonitoring(Peer peerId)
     {
         this._lastHeartbeat.TryAdd(peerId, DateTime.Now);
     }
@@ -78,7 +78,7 @@ public class HeartbeatMonitor
     /// 1. Update the peer's last heartbeat time to now
     /// 2. Invoke OnHeartbeatReceived event
     /// </summary>
-    public void RecordHeartbeat(string peerId)
+    public void RecordHeartbeat(Peer peerId)
     {
         DateTime currTime = DateTime.Now;
         this._lastHeartbeat[peerId] = currTime;
@@ -92,7 +92,7 @@ public class HeartbeatMonitor
     /// TODO: test
     /// 1. Remove the peer from _lastHeartbeat dictionary
     /// </summary>
-    public void StopMonitoring(string peerId)
+    public void StopMonitoring(Peer peerId)
     {
         this._lastHeartbeat.Remove(peerId, out _);
     }
@@ -116,7 +116,7 @@ public class HeartbeatMonitor
         while (!_cancellationTokenSource!.IsCancellationRequested)
         {
             var currTime = DateTime.Now;
-            foreach(KeyValuePair<String, DateTime> pair in _lastHeartbeat)
+            foreach(KeyValuePair<Peer, DateTime> pair in _lastHeartbeat)
             {
                 if((currTime - pair.Value) > _timeout)
                 {
@@ -137,7 +137,7 @@ public class HeartbeatMonitor
     /// 2. If found, return true if (now - lastSeen) < _timeout
     /// 3. If not found, return false
     /// </summary>
-    public bool IsAlive(string peerId)
+    public bool IsAlive(Peer peerId)
     {
         DateTime lastseen;
         if (this._lastHeartbeat.TryGetValue(peerId, out lastseen))

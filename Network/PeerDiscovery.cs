@@ -65,7 +65,7 @@ public class PeerDiscovery
         _cancellationTokenSource = new CancellationTokenSource();
         this._udpClient = new UdpClient(_broadcastPort); //TODO correct? feels weird
         this._udpClient.EnableBroadcast = true;
-        
+
         //Start our threads and background tasks for looping
         this._listenThread = new Thread(ListenLoop);
         this._listenThread.Start();
@@ -132,7 +132,7 @@ public class PeerDiscovery
                     if(msg.StartsWith("PEER:"))
                         ProcessDiscoveryMessage(msg, endpoint.Address);
                 }
-                
+
             } catch (SocketException)
             {
                 Console.WriteLine("Network/Socket Error");
@@ -162,7 +162,7 @@ public class PeerDiscovery
         if(peerId.Equals(this.LocalPeerId)) //The peer we've descovered is ourself
             return;
         var port = int.Parse(msg[2]);
-        
+
         var peer = new Peer();
         peer.Id = peerId;
         peer.Port = port;
