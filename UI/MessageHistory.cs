@@ -51,13 +51,17 @@ public class MessageHistory
     /// </summary>
     public MessageHistory(ConsoleUI ui, string historyFile = "message_history.json.aes", string keyFile = "session_key.aes")
     {
-        //TODO _aes and _key must be non null by the end of constructor
         _ui = ui;
 
         _historyFile = historyFile;
         _keyFile = keyFile;
 
         Load();
+
+        _key = AesEncryption.GenerateKey();
+        _aes = new(_key);
+
+        PersistToFile();
     }
 
     /// <summary>
@@ -98,18 +102,16 @@ public class MessageHistory
             if (File.Exists(_keyFile) && File.Exists(_historyFile)) {
                 _key = Encoding.UTF8.GetBytes(_masterAes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_keyFile))));
                 _aes = new(_key);
-                _messages = JsonSerializer.Deserialize<List<Message>>(_aes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_historyFile))));
+                _messages = JsonSerializer.Deserialize<List<Message>>(_aes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_historyFile)))) ?? new();
             } else if (File.Exists(_historyFile)) {
                 throw new InvalidDataException($"MessageHistory session key file missing: `{_keyFile}`. Refusing to continue to avoid data loss.");
             }
         } catch {
             _ui.WriteColoredLine("Failed to load message history.");
+            if (_messages == null)
+                _messages = new();
             _messages.Clear();
         }
-
-        _key = AesEncryption.GenerateKey();
-        _aes = new(_key);
-        PersistToFile();
     }
 
     /// <summary>
