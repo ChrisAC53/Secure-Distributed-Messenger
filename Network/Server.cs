@@ -183,7 +183,6 @@ public class Server
                 var msg = new Message() { Type = MessageType.Heartbeat };
                 foreach (Peer peer in _clients)
                 {
-                    Console.WriteLine("sending heartbeat");
                     tasks.Add(peer.Send(msg));
                 }
             }

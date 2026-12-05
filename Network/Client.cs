@@ -384,7 +384,7 @@ public class Client
                     string[] fields = lines[0].Split(';');
                     if (fields.Length < 3)
                         throw new InvalidDataException();
-                    if (!Int32.TryParse(fields[3], out int port))
+                    if (!Int32.TryParse(fields[2], out int port))
                         Console.WriteLine("invalid port");
                     string username = fields[0];
                     string id = fields[1];
