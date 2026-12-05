@@ -57,6 +57,7 @@ public class Client
     public bool HasTarget => _target is not null;
     public Dictionary<string, HashSet<string>>.KeyCollection Rooms => _roomMembers.Keys;
     public string? LocalPeerId { get; set; }
+    public int LocalPort { get; set; }
 
     public Client()
     {
@@ -329,7 +330,7 @@ public class Client
                 };
                 await SendTo(peer, keyExMsg);
             }
-            StringBuilder contentBuilder = new($"{Username};{LocalPeerId}");
+            StringBuilder contentBuilder = new($"{Username};{LocalPeerId};{LocalPort}");
             foreach (var room in _roomMembers.Keys)
             {
                 contentBuilder.Append(';');
@@ -381,12 +382,16 @@ public class Client
                 {
                     string[] lines = message.Content.Split('\n');
                     string[] fields = lines[0].Split(';');
-                    if (fields.Length < 2)
+                    if (fields.Length < 3)
+                        throw new InvalidDataException();
+                    if (!Int32.TryParse(fields[3], out int port))
                         throw new InvalidDataException();
                     string username = fields[0];
                     string id = fields[1];
                     peer.Name = username;
                     peer.Id = id;
+                    if (peer.Port == 0)
+                        peer.Port = port;
                     InsertPeer(peer);
                     lock (_clientsLock)
                     {
@@ -404,7 +409,7 @@ public class Client
                         string peerId = fields[0];
                         if (HasPeerWithId(peerId))
                             continue;
-                        if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out int port))
+                        if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out port))
                             throw new InvalidDataException();
                         OnPeerDiscovered?.Invoke(peerId, addr, port);
                     }

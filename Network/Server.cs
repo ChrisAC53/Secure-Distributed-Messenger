@@ -97,7 +97,7 @@ public class Server
             {
                 //TODO create peer?
                 TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
-                RegisterPeer(client, false, "");
+                RegisterPeer(client, false, "", 0);
             }
             catch (OperationCanceledException)
             {
@@ -113,7 +113,7 @@ public class Server
     /// <summary>
     /// Create a peer, wire event handlers, and begin event loops.
     /// </summary>
-    private void RegisterPeer(TcpClient client, bool locallyInit, string id)
+    private void RegisterPeer(TcpClient client, bool locallyInit, string id, int port)
     {
         var ep = client.Client.RemoteEndPoint as IPEndPoint;
         var peer = new Peer()
@@ -122,7 +122,7 @@ public class Server
             Client = client,
             Stream = client.GetStream(),
             Address = ep!.Address,
-            Port = ep!.Port,
+            Port = port,
             LocallyInitiated = locallyInit,
         };
         peer.OnDisconnected += RemovePeer;
@@ -164,7 +164,7 @@ public class Server
             Console.WriteLine(e.Message);
             return false;
         }
-        RegisterPeer(client, true, id); //TODO check if already connection previously?
+        RegisterPeer(client, true, id, port); //TODO check if already connection previously?
         return true;
     }
 
