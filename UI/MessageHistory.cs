@@ -44,10 +44,6 @@ public class MessageHistory
     /// <summary>
     /// Create a MessageHistory with optional custom file path.
     /// Automatically loads existing history from file.
-    ///
-    /// TODO: test
-    /// 1. Store the history file path
-    /// 2. Call Load() to load existing history
     /// </summary>
     public MessageHistory(ConsoleUI ui, string historyFile = "message_history.json.aes", string keyFile = "session_key.aes")
     {
@@ -66,11 +62,6 @@ public class MessageHistory
 
     /// <summary>
     /// Save a message to history and persist to file.
-    ///
-    /// TODO: test
-    /// 1. Lock on _lock for thread safety
-    /// 2. Add the message to _messages list
-    /// 3. Call PersistToFile() to save to disk
     /// </summary>
     public void SaveMessage(Message message)
     {
@@ -83,18 +74,6 @@ public class MessageHistory
 
     /// <summary>
     /// Load history from file on startup.
-    ///
-    /// TODO: test
-    /// 1. Check if the history file exists
-    /// 2. If it exists:
-    ///    a. Read the file contents as a string
-    ///    b. Deserialize from JSON to List<Message>
-    ///    c. Lock on _lock and replace _messages with loaded data
-    /// 3. Handle exceptions (file errors, JSON errors):
-    ///    a. Print error message but don't crash
-    ///    b. Start with empty history if load fails
-    ///
-    /// Hint: Use JsonSerializer.Deserialize<List<Message>>()
     /// </summary>
     public void Load()
     {
@@ -121,15 +100,6 @@ public class MessageHistory
 
     /// <summary>
     /// Write the current messages to the history file.
-    ///
-    /// TODO: test
-    /// 1. Serialize _messages to JSON
-    ///    - Use JsonSerializerOptions with WriteIndented = true for readability
-    /// 2. Write the JSON string to the history file
-    /// 3. Handle exceptions:
-    ///    a. Print error message but don't crash
-    ///
-    /// Note: This is called while holding _lock, so don't lock again
     /// </summary>
     private void PersistToFile()
     {
@@ -149,14 +119,6 @@ public class MessageHistory
 
     /// <summary>
     /// Get messages from history.
-    ///
-    /// TODO: test
-    /// 1. Lock on _lock for thread safety
-    /// 2. Order messages by Timestamp descending (newest first)
-    /// 3. If limit is specified, take only that many messages
-    /// 4. Return as a new List (don't return the internal list)
-    ///
-    /// Hint: Use LINQ OrderByDescending, Take, and ToList
     /// </summary>
     public IEnumerable<Message> GetHistory(int? limit = null)
     {
@@ -173,13 +135,6 @@ public class MessageHistory
 
     /// <summary>
     /// Display history to console.
-    ///
-    /// TODO: test
-    /// 1. Print a header: "--- Message History (last N messages) ---"
-    /// 2. Get history with the specified limit
-    /// 3. Reverse the order (so oldest is first, newest is last)
-    /// 4. Print each message using its ToString()
-    /// 5. Print a footer: "--- End of History ---"
     /// </summary>
     public void ShowHistory(int limit = 50)
     {
@@ -193,11 +148,6 @@ public class MessageHistory
 
     /// <summary>
     /// Clear all history from memory and disk.
-    ///
-    /// TODO: test
-    /// 1. Lock on _lock for thread safety
-    /// 2. Clear the _messages list
-    /// 3. Delete the history file if it exists
     /// </summary>
     public void Clear()
     {
