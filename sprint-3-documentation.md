@@ -157,10 +157,10 @@ regular heartbeat messages are sent to ensure that peers aren't stale and
 to be proactive in purging them if necessary.
 
 ### Automatic Reconnection
-When HeartbeatMonitor detects that a peer has timed out, it invokes the OnConnectionFailed 
+When HeartbeatMonitor detects that a peer has timed out, it invokes the OnConnectionFailed
 event, which then marks peer as disconnected and then start ReconnectionPolicy's TryReconnect.
 TryReconnect attempts a maximum of 5 times to reconnection to the lost peer which exponential
-backoff. If after that point, the peer is still unable to be connected to, mark it as Failed 
+backoff. If after that point, the peer is still unable to be connected to, mark it as Failed
 and purge the peer.
 
 - **Initial delay:** Delay between reconnection attempts begins at 1 second
@@ -175,13 +175,17 @@ and purge the peer.
 ## Message History
 
 ### Storage Format
-[Describe how messages are stored locally]
+Messages are stored locally in the file `message_history.json.aes` by default and the key
+in `session_key.aes` by default, but customizable on compile. The session key is encrypted
+via the hard-coded master key as per instructions, and the message history is re-encrypted
+by the new session key every load of the history.
 
 ### File Location
-[Where is history stored?]
+Message history files are stored in the `data` directory.
 
 ### History Commands
-[How users interact with history]
+Users only need to type the `/history` command to view the history.
+New messages are automatically logged.
 
 ---
 
