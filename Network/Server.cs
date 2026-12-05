@@ -121,7 +121,7 @@ public class Server
             Id = id,
             Client = client,
             Stream = client.GetStream(),
-            Address = ep!.Address,
+            Address = ep!.Address.MapToIPv4(),
             Port = port,
             LocallyInitiated = locallyInit,
         };
