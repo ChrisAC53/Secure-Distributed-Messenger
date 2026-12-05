@@ -34,12 +34,19 @@ dotnet run --project SecureMessenger.csproj
 ## Usage
 
 ### Available Commands
-- `/connect <ip> <port>` - Connect to a peer at the specified address
-- `/listen <port>` - Start listening for incoming connections
-- `/peers` - List all known peers
-- `/history` - View message history
-- `/quit` - Exit the application
-- `/exit` - Exit the application
++ /connect <host> <port>   - connect to a server at the given host and port
++ /listen <port>           - start a server listening on the given port
++ /user <name>             - sets the username for the session
++ /msg <#room/@user> [msg]   - change messaging target to specified room or user
++ /history                 - view message history
++ /create <#room>          - creates a new room
++ /join <#room>            - joins the specified room
++ /leave <#room>           - leaves the specified room
++ /rooms                   - lists all rooms
++ /peers                   - list known peers
++ /help                    - show help message
++ /clear                   - clears the screen
++ /quit                    - Disconnect and exit the program
 
 ### Example Session
 ```
@@ -68,7 +75,6 @@ SecureMessenger/
 ├── Program.cs                 # Entry point - implement main loop and threading
 ├── Core/
 │   ├── Message.cs             # Message model (provided)
-│   ├── MessageQueue.cs        # Thread-safe queue (implement)
 │   └── Peer.cs                # Peer information (provided)
 ├── Network/
 │   ├── TcpServer.cs           # Listens for connections (implement)
