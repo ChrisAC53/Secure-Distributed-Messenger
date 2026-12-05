@@ -67,14 +67,11 @@ public class PeerDiscovery
         this._udpClient.EnableBroadcast = true;
 
         //Start our threads and background tasks for looping
-        // this._listenThread = new Thread(ListenLoop);
-        // this._listenThread.Start();
-        // this._broadcastThread = new Thread(BroadcastLoop);
-        // this._broadcastThread.Start();
-        _ = ListenLoop();
-        _ = BroadcastLoop();
-        _ = TimeoutCheckLoop();
-        // _ = Task.Run(() => TimeoutCheckLoop());
+        this._listenThread = new Thread(ListenLoop);
+        this._listenThread.Start();
+        this._broadcastThread = new Thread(BroadcastLoop);
+        this._broadcastThread.Start();
+        _ = Task.Run(() => TimeoutCheckLoop());
     }
 
     /// <summary>
@@ -89,21 +86,20 @@ public class PeerDiscovery
     ///    d. Handle SocketException (ignore broadcast errors)
     ///    e. Sleep for 5 seconds between broadcasts
     /// </summary>
-    private async Task BroadcastLoop()
+    private void BroadcastLoop()
     {
         var endpoint = new IPEndPoint(IPAddress.Broadcast, _broadcastPort);
-        string message = $"PEER:{this.LocalPeerId}:{this.TcpPort}";
         while (!_cancellationTokenSource!.IsCancellationRequested)
         {
             try
             {
-                // var msg = new Message();
-                // msg.Type = MessageType.PeerDiscovery;
+                var msg = new Message();
+                msg.Type = MessageType.PeerDiscovery;
+                msg.Content = $"PEER:{this.LocalPeerId}:{this.TcpPort}";
 
-                var bytes = Encoding.UTF8.GetBytes(message);
-                await this._udpClient!.SendAsync(bytes, endpoint);
-                await Task.Delay(5000);
-                // Thread.Sleep(5000);
+                var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(msg));
+                this._udpClient!.Send(bytes, endpoint);
+                Thread.Sleep(5000);
             } catch (SocketException)
             {
                 Console.WriteLine("Network/Socket Error");
@@ -122,20 +118,20 @@ public class PeerDiscovery
     ///    c. If message starts with "PEER:", call ProcessDiscoveryMessage
     ///    d. Handle SocketException (ignore receive errors)
     /// </summary>
-    private async Task ListenLoop()
+    private void ListenLoop()
     {
         var endpoint = new IPEndPoint(IPAddress.Any, _broadcastPort);
         while (!_cancellationTokenSource!.IsCancellationRequested)
         {
             try
             {
-                // if (this._udpClient!.Available != 0)
-                // {
-                    var result = await this._udpClient!.ReceiveAsync(_cancellationTokenSource.Token);
-                    var msg = Encoding.UTF8.GetString(result.Buffer);
+                if (this._udpClient!.Available != 0)
+                {
+                    var bytes = this._udpClient!.Receive(ref endpoint);
+                    var msg = Encoding.UTF8.GetString(bytes);
                     if(msg.StartsWith("PEER:"))
-                        ProcessDiscoveryMessage(msg, result.RemoteEndPoint.Address);
-                // }
+                        ProcessDiscoveryMessage(msg, endpoint.Address);
+                }
 
             } catch (SocketException)
             {
@@ -169,6 +165,7 @@ public class PeerDiscovery
 
         var peer = new Peer();
         peer.Id = peerId;
+        peer.Address = senderAddress;
         peer.Port = port;
         peer.LastSeen = DateTime.Now;
         if (!_knownPeers.ContainsKey(peerId))

@@ -114,7 +114,6 @@ class Program
         _peerDiscovery.OnPeerDiscovered += peer =>
         {
             _ = _server.Connect(peer.Address!.ToString(), peer.Port);
-            //TODO
         };
 
         //HeartbeatMonitor Events:
