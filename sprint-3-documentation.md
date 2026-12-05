@@ -122,7 +122,7 @@ A peer broadcasts on UDP to port 5001 a broadcast message.
 ### Heartbeat Protocol
 When user begins the program, the heartbeat loop begins which sends heartbeat messages
 to all of a node's peers every 5 seconds. HeartbeatMonitor's MonitorLoop handles
-recieving heartbeat messages from peers and updating corresponding peer's LastSeen 
+recieving heartbeat messages from peers and updating corresponding peer's LastSeen
 variable. If a peer hasn't sent a node a heartbeat message within the last 15 seconds,
 it is considered timed out and attempts to reconnect begin.
 
@@ -221,7 +221,7 @@ You can use `/peers` to see a list of peers, as well as their statuses.
 - [x] Heartbeat monitoring
 - [x] Failure detection
 - [x] Automatic reconnection
-- [ ] Message history (file-based)
+- [x] Message history (file-based)
 - [x] Parallel message processing
 
 ### Security Features (from Sprint 2)
@@ -231,7 +231,7 @@ You can use `/peers` to see a list of peers, as well as their statuses.
 
 ### Bonus Features (if implemented)
 - [ ] Message relay through intermediate peers
-- [ ] Encrypted history storage
+- [x] Encrypted history storage
 - [ ] Peer persistence (save/load known peers)
 
 ---
