@@ -47,7 +47,6 @@ public class Server
     // Program.cs subscribes with: server.OnXxx += (args) => { ... };
     public event Action<Peer>? OnClientConnected;      // endpoint string, e.g. "192.168.1.5:54321"
 
-    // TODO: add reconnection policy here
 
     public int Port { get; private set; }
     public bool IsListening { get; private set; }
@@ -142,105 +141,6 @@ public class Server
             _clients.Remove(peer);
         }
     }
-
-    /// <summary>
-    /// Receive loop for a specific client - reads messages until disconnection.
-    ///
-    /// TODO: Implement Sprint 3
-    /// 1. Get the NetworkStream from the client
-    /// 2. Create a 4-byte buffer for reading message length
-    /// 3. Loop while not cancelled and client is connected:
-    ///    a. Read 4 bytes for the message length (length-prefix framing)
-    ///    b. If bytesRead == 0, client disconnected - break
-    ///    c. Convert bytes to int using BitConverter.ToInt32
-    ///    d. Validate length (> 0 and < 1,000,000)
-    ///    e. Create a buffer for the message payload
-    ///    f. Read the full payload (may require multiple reads)
-    ///    g. Convert to string using Encoding.UTF8.GetString
-    ///    h. Deserialize JSON to Message using JsonSerializer.Deserialize
-    ///    i. Invoke OnMessageReceived event
-    /// 4. Catch OperationCanceledException (normal shutdown)
-    /// 5. Catch other exceptions and log them
-    /// 6. In finally block, call DisconnectClient
-    ///
-    /// Sprint 3: This method will be enhanced to work with Peer objects
-    /// instead of raw TcpClient, enabling richer connection state tracking.
-    /// </summary>
-    // TODO: remove
-//     private async Task ReceiveFromClientAsync(TcpClient client, string endpoint)
-//     {
-//         // TODO: delete/move this method's contents to Peer, with maybe an event
-//         // handler to call DisconnectClient
-//         NetworkStream clientStream = client.GetStream();
-//
-//         try
-//         {
-//             while (client.Connected && !(_cancellationTokenSource!.IsCancellationRequested))
-//             {
-//                 var lengthPrefix = new byte[4];
-//                 int prefixCount = 0;
-//                 while (prefixCount < 4)
-//                 {
-//                     int read = await clientStream.ReadAsync(lengthPrefix, prefixCount, 4 - prefixCount, _cancellationTokenSource.Token);
-//                     if (read == 0)
-//                     {
-//                         return;
-//                     }
-//                     prefixCount += read;
-//                 }
-//
-//                 int length = BitConverter.ToInt32(lengthPrefix);
-//                 var payload = new byte[length];
-//                 int payloadCount = 0;
-//                 while (payloadCount < length)
-//                 {
-//                     int read = await clientStream.ReadAsync(payload, payloadCount, length - payloadCount, _cancellationTokenSource.Token);
-//                     if (read == 0)
-//                     {
-//                         return;
-//                     }
-//                     payloadCount += read;
-//                 }
-//
-//                 string temp = Encoding.UTF8.GetString(payload);
-//                 var message = JsonSerializer.Deserialize<Message>(temp);
-//                 if (message != null)
-//                 {
-//                     OnMessageReceived?.Invoke(message);
-//                 }
-//             }
-//         }
-//         catch (OperationCanceledException) { }
-//         catch (Exception e)
-//         {
-//             Console.WriteLine(e.ToString());
-//         }
-//         finally
-//         {
-//             DisconnectClient(client, endpoint);
-//         }
-//     }
-
-    /// <summary>
-    /// Clean up a disconnected client.
-    ///
-    /// TODO: Implement Sprint 3
-    /// 1. Remove the client from _clients (with proper locking)
-    /// 2. Close the client connection
-    /// 3. Invoke OnClientDisconnected event
-    ///
-    /// Sprint 3: This will be refactored to DisconnectPeer(Peer peer)
-    /// to handle richer peer state and trigger reconnection attempts.
-    /// </summary>
-    // private void DisconnectClient(Peer client, string endpoint)
-    // {
-    //     lock (_clientsLock)
-    //     {
-    //         _clients.Remove(client);
-    //     }
-    //     client.Client!.Close();
-    //     OnClientDisconnected?.Invoke(client);
-    // }
 
     /// <summary>
     /// Connect to an endpoint, create a peer, and add it to the peer list.
