@@ -217,13 +217,13 @@ class Program
                         Console.Clear();
                         break;
                     case CommandType.Create:
-                        _client.CreateRoom(command.Args![0]);
+                        await _client.CreateRoom(command.Args![0]);
                         break;
                     case CommandType.Join:
-                        _client.JoinRoom(command.Args![0]);
+                        await _client.JoinRoom(command.Args![0]);
                         break;
                     case CommandType.Leave:
-                        if (!_client.LeaveRoom(command.Args![0]))
+                        if (!await _client.LeaveRoom(command.Args![0]))
                         {
                             _ui.WriteColoredLine("Cannot leave a room that you're not already in.");
                         }
@@ -242,7 +242,7 @@ class Program
                         }
                         if (command.Args.Length >= 2) //Has optional argument of [msg]
                         {
-                            _client.Send(new Message() { Content = input });
+                            await _client.Send(new Message() { Content = command.Args![1] });
                         }
                         break;
                     case CommandType.Unknown:
@@ -256,7 +256,7 @@ class Program
             }
             else
             {
-                _client.Send(new Message() { Content = input });
+                await _client.Send(new Message() { Content = input });
             }
             _ui.ShowPrompt();
         }

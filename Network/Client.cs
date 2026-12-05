@@ -186,34 +186,42 @@ public class Client
     /// Sprint 2: Add encryption before serialization
     /// Sprint 3: Will send to Peer instead of raw stream
     /// </summary>
-    public void Send(Message message)
+    public Task Send(Message message)
     {
         if (String.IsNullOrEmpty(message.Sender))
             message.Sender = this.Username;
         message.TargetPeerId ??= this._target;
 
-        if (message.Type == MessageType.Text && message.TargetPeerId![0] == '#')
+        lock (_clientsLock)
         {
-            HashSet<string>? peers = new();
-            if (_roomMembers.TryGetValue(message.TargetPeerId, out peers))
+            switch (message.TargetPeerId![0])
             {
-                foreach (string peer in peers)
-                {
-                    Message copy = new();
-                    copy.Content = message.Content;
-                    copy.Timestamp = message.Timestamp;
-                    copy.Type = message.Type;
-                    copy.TargetPeerId = peer;
-                    Send(copy);
-                }
+                case '#':
+                    if (_roomMembers.TryGetValue(message.TargetPeerId, out var peers))
+                    {
+                        List<Task> tasks = [];
+                        foreach (var peerId in peers)
+                            if (_byIdLookup.TryGetValue(peerId, out var peer))
+                                tasks.Add(SendTo(peer, message));
+                        return Task.WhenAll(tasks);
+                    }
+                    break;
+                case '@':
+                    {
+                        if (_byNameLookup.TryGetValue(message.TargetPeerId[1..], out var peer))
+                            return SendTo(peer, message);
+                    }
+                    break;
+                default:
+                    {
+                        if (_byIdLookup.TryGetValue(message.TargetPeerId, out var peer))
+                            return SendTo(peer, message);
+                    }
+                    break;
             }
-            return;
         }
 
-        if (message.TargetPeerId is null)
-            throw new InvalidOperationException("Client cannot send message without a target");
-
-        // TODO: lookup peer by name and send to them
+        return Task.CompletedTask;
     }
 
     /// <summary>
@@ -223,9 +231,9 @@ public class Client
     /// dictionary, then attempts to join the room (which, if done successfully,
     /// will overwrite the session key for the room).
     /// </summary>
-    public void CreateRoom(string name)
+    public Task CreateRoom(string name)
     {
-        JoinRoom(name);
+        return JoinRoom(name);
     }
 
     /// <summary>
@@ -235,13 +243,27 @@ public class Client
     /// completion, creates (or overwrites) the entry for a room in the session
     /// keys dictionary.
     /// </summary>
-    public void JoinRoom(string name)
+    public Task JoinRoom(string name)
     {
-		if(name[0] != '#') //If not already prepended with '#', prepend it
-			name = '#' + name;
-        _roomMembers.TryAdd(name, []);
-        // TODO: figure out broadcasting to rooms
-        // beginKeyExchange(name);
+        if (name[0] != '#') //If not already prepended with '#', prepend it
+            name = '#' + name;
+        lock (_clientsLock)
+        {
+            if (_roomMembers.TryAdd(name, []))
+            {
+                var message = new Message()
+                {
+                    Type = MessageType.RoomChange,
+                    Content = "+" + name[1..]
+                };
+                List<Task> tasks = [];
+                foreach (var peer in _byIdLookup.Values)
+                {
+                    tasks.Add(SendTo(peer, message));
+                }
+            }
+        }
+        return Task.CompletedTask;
     }
 
     /// <summary>
@@ -250,18 +272,36 @@ public class Client
     /// Removing the given name entry for the room from the session
     /// keys dictionary. If the entry was not present, this returns false.
     /// </summary>
-    public bool LeaveRoom(string name)
+    public async Task<bool> LeaveRoom(string name)
     {
 		if(name[0] != '#') //If not already prepended with '#', prepend it
 			name = '#' + name;
-		if (_target == name)
-		    _target = null;
-		Message message = new();
-		message.Type = MessageType.SessionKey;
-		message.Content = "-" + name;
-		message.TargetPeerId = name;
-		Send(message);
-        return _roomMembers.Remove(name);
+        if (_target == name)
+            _target = null;
+
+        bool left;
+        HashSet<string>? members;
+        lock (_clientsLock)
+        {
+            left = _roomMembers.Remove(name, out members);
+        }
+        if (left)
+        {
+            var message = new Message()
+            {
+                Type = MessageType.RoomChange,
+                Content = "-" + name[1..]
+            };
+            List<Task> tasks = [];
+            lock (_clientsLock)
+            {
+                foreach (var peerId in members!)
+                    if (_byIdLookup.TryGetValue(peerId, out var peer))
+                        tasks.Add(SendTo(peer, message));
+            }
+            await Task.WhenAll(tasks);
+        }
+        return left;
     }
 
     /// <summary>
@@ -275,18 +315,13 @@ public class Client
     {
         // TODO: this should check our named members instead of session keys
         // if we're already listening then we don't need to reexchange keys
-        if (_byNameLookup.ContainsKey(target) || _roomMembers.ContainsKey(target))
+        if (_byNameLookup.ContainsKey(target) || _byIdLookup.ContainsKey(target) || _roomMembers.ContainsKey(target))
         {
             _target = target;
             return true;
         }
-        //if target is a room but the user hasn't joined it yet, return false
-        if (target[0] == '#') //Target is room
-            return false;
 
-        _target = target;
-        // beginKeyExchange(target);
-        return true;
+        return false;
     }
 
     /// <summary>
@@ -526,42 +561,66 @@ public class Client
         //       lower ID, we keep the older one
         //     - If the existing connection was initiated by the node with the
         //       higher ID, we replace it with the new one
-        if (message.Type == MessageType.PeerDiscovery)
+        switch (message.Type)
         {
-            // there's a lot that can go wrong with indexing that I don't care to handle individually
-            try
-            {
-                string[] lines = message.Content.Split('\n');
-                string[] fields = lines[0].Split(':');
-                if (fields.Length < 2)
-                    throw new InvalidDataException();
-                string username = fields[0];
-                string id = fields[1];
-                peer.Name = username;
-                peer.Id = id;
-                InsertPeer(peer);
-                for (int i = 2; i < fields.Length; ++i)
+            case MessageType.PeerDiscovery:
+                // there's a lot that can go wrong with indexing that I don't care to handle individually
+                try
                 {
-                    if (_roomMembers.TryGetValue(fields[i], out var members))
-                        members.Add(peer.Id);
-                }
-                for (int i = 1; i < lines.Length; ++i)
-                {
-                    fields = lines[i].Split(':');
-                    if (fields.Length != 3)
-                        continue;
-                    string peerId = fields[0];
-                    if (HasPeerWithId(peerId))
-                        continue;
-                    if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out int port))
+                    string[] lines = message.Content.Split('\n');
+                    string[] fields = lines[0].Split(':');
+                    if (fields.Length < 2)
                         throw new InvalidDataException();
-                    OnPeerDiscovered?.Invoke(peerId, addr, port);
+                    string username = fields[0];
+                    string id = fields[1];
+                    peer.Name = username;
+                    peer.Id = id;
+                    InsertPeer(peer);
+                    for (int i = 2; i < fields.Length; ++i)
+                    {
+                        if (_roomMembers.TryGetValue(fields[i], out var members))
+                            members.Add(peer.Id);
+                    }
+                    for (int i = 1; i < lines.Length; ++i)
+                    {
+                        fields = lines[i].Split(':');
+                        if (fields.Length != 3)
+                            continue;
+                        string peerId = fields[0];
+                        if (HasPeerWithId(peerId))
+                            continue;
+                        if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out int port))
+                            throw new InvalidDataException();
+                        OnPeerDiscovered?.Invoke(peerId, addr, port);
+                    }
                 }
-            }
-            catch
-            {
-                peer.Stop();
-            }
+                catch
+                {
+                    peer.Stop();
+                }
+                break;
+            case MessageType.RoomChange:
+                if (message.Content.Length > 0)
+                {
+                    var roomName = '#' + message.Content[1..];
+                    if (_roomMembers.TryGetValue(roomName, out var room))
+                    {
+                        switch (message.Content[0])
+                        {
+                            case '+':
+                                room.Add(peer.Id);
+                                _ = SendTo(peer, new Message() { Type = MessageType.RoomChange, Content = roomName });
+                                break;
+                            case '-':
+                                room.Remove(peer.Id);
+                                break;
+                            case '#':
+                                room.Add(peer.Id);
+                                break;
+                        }
+                    }
+                }
+                break;
         }
     }
 
