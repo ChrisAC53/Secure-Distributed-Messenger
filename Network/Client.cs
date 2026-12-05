@@ -315,10 +315,13 @@ public class Client
     {
         // TODO: this should check our named members instead of session keys
         // if we're already listening then we don't need to reexchange keys
-        if (_byNameLookup.ContainsKey(target) || _byIdLookup.ContainsKey(target) || _roomMembers.ContainsKey(target))
+        lock (_clientsLock)
         {
-            _target = target;
-            return true;
+            if (_byNameLookup.ContainsKey(target) || _byIdLookup.ContainsKey(target) || _roomMembers.ContainsKey(target))
+            {
+                _target = target;
+                return true;
+            }
         }
 
         return false;
@@ -576,10 +579,13 @@ public class Client
                     peer.Name = username;
                     peer.Id = id;
                     InsertPeer(peer);
-                    for (int i = 2; i < fields.Length; ++i)
+                    lock (_clientsLock)
                     {
-                        if (_roomMembers.TryGetValue(fields[i], out var members))
-                            members.Add(peer.Id);
+                        for (int i = 2; i < fields.Length; ++i)
+                        {
+                            if (_roomMembers.TryGetValue(fields[i], out var members))
+                                members.Add(peer.Id);
+                        }
                     }
                     for (int i = 1; i < lines.Length; ++i)
                     {
@@ -603,20 +609,23 @@ public class Client
                 if (message.Content.Length > 0)
                 {
                     var roomName = '#' + message.Content[1..];
-                    if (_roomMembers.TryGetValue(roomName, out var room))
+                    lock (_clientsLock)
                     {
-                        switch (message.Content[0])
+                        if (_roomMembers.TryGetValue(roomName, out var room))
                         {
-                            case '+':
-                                room.Add(peer.Id);
-                                _ = SendTo(peer, new Message() { Type = MessageType.RoomChange, Content = roomName });
-                                break;
-                            case '-':
-                                room.Remove(peer.Id);
-                                break;
-                            case '#':
-                                room.Add(peer.Id);
-                                break;
+                            switch (message.Content[0])
+                            {
+                                case '+':
+                                    room.Add(peer.Id);
+                                    _ = SendTo(peer, new Message() { Type = MessageType.RoomChange, Content = roomName });
+                                    break;
+                                case '-':
+                                    room.Remove(peer.Id);
+                                    break;
+                                case '#':
+                                    room.Add(peer.Id);
+                                    break;
+                            }
                         }
                     }
                 }
