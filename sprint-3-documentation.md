@@ -115,7 +115,9 @@ Peer A                          Peer B
 3. `PeerDiscovery`: Both peers simultaneously send across a `PeerDiscovery` message listing their name, ID, and the IDs and endpoints of all connected endpoints.
 
 ### Message Flow
-[Describe how messages flow through the system]
+Messages are received in the `Peer.ReceiveAsync` loop, then send to the `Peer.OnMessageReceived` handler. These are handled by both `Client.HandleRawIncomingMessage`, for key exchange and decryption, and `HearbeatMonitor.RecordHeartbeat` for keepalives. `Client.HandleRawIncomingMessage` directly handles key exchange messages, and for any others, verifies the signature, decrypts the content, and sends that to the `Client.OnMessageReceived` event. `Client.HandleValidIncomingMessage` then handles identity establishment, peer discovery, and any room changes, and an event handler in `Program` prints any text messages to the console.
+
+Text messages being sent go through `Client.Send`, which resolves the peer (or set of peers) that a message must be sent to, then sends it to `Client.SendTo`, which encrypts the contents and adds a signature, and finally calls `Peer.Send` to actually send the message. Messages initiated from the within the client primarily join that chain at `Client.SendTo`, while unencrypted heartbeat messages operate directly via `Peer.Send`.
 
 ### Peer Discovery Protocol
 When user starts running messenger program, a PeerDiscovery instance is created
