@@ -226,7 +226,7 @@ public class PeerDiscovery
     {
         this._cancellationTokenSource?.Cancel();
         this._udpClient?.Close();
-        this._broadcastThread?.Join(30000);
-        this._listenThread?.Join(30000);
+        this._broadcastThread?.Join(1000);
+        this._listenThread?.Join(1000);
     }
 }
