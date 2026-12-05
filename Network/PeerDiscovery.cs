@@ -203,7 +203,6 @@ public class PeerDiscovery
             }
             await Task.Delay(5000);
         }
-        //TODO should this not be used somewhere -- like heartbeatMonitor??
     }
 
     /// <summary>
@@ -226,7 +225,6 @@ public class PeerDiscovery
     {
         this._cancellationTokenSource?.Cancel();
         this._udpClient?.Close();
-        //TODO I assume timeout is still 30s?
         this._broadcastThread?.Join(30000);
         this._listenThread?.Join(30000);
     }
