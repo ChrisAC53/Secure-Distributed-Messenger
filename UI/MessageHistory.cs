@@ -100,13 +100,18 @@ public class MessageHistory
     {
         try {
             if (File.Exists(_keyFile) && File.Exists(_historyFile)) {
-                _key = Encoding.UTF8.GetBytes(_masterAes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_keyFile))));
+                string plainKey = _masterAes.Decrypt(File.ReadAllBytes(_keyFile));
+                _key = Convert.FromBase64String(plainKey);
                 _aes = new(_key);
-                _messages = JsonSerializer.Deserialize<List<Message>>(_aes.Decrypt(Encoding.UTF8.GetBytes(File.ReadAllText(_historyFile)))) ?? new();
+
+                string plainHistory = _aes.Decrypt(File.ReadAllBytes(_historyFile));
+                _messages = JsonSerializer.Deserialize<List<Message>>(plainHistory) ?? new();
             } else if (File.Exists(_historyFile)) {
-                throw new InvalidDataException($"MessageHistory session key file missing: `{_keyFile}`. Refusing to continue to avoid data loss.");
+                _ui.WriteColoredLine($"MessageHistory session key file missing: `{_keyFile}`. Refusing to continue to avoid data loss.");
+                return;
             }
-        } catch {
+        } catch (Exception ex) {
+            Console.WriteLine(ex.ToString());
             _ui.WriteColoredLine("Failed to load message history.");
             if (_messages == null)
                 _messages = new();
@@ -128,12 +133,15 @@ public class MessageHistory
     /// </summary>
     private void PersistToFile()
     {
-        string msgCipherJson = Encoding.UTF8.GetString(_aes.Encrypt(JsonSerializer.Serialize(_messages)));
-        string cipherKey = Encoding.UTF8.GetString(_masterAes.Encrypt(Encoding.UTF8.GetString(_key)));
+        string plainMsgs = JsonSerializer.Serialize(_messages);
+        string plainKey = Convert.ToBase64String(_key);
+
+        byte[] msgCipherJson = _aes.Encrypt(plainMsgs);
+        byte[] cipherKey = _masterAes.Encrypt(plainKey);
 
         try {
-            File.WriteAllText(_historyFile, msgCipherJson);
-            File.WriteAllText(_keyFile, cipherKey);
+            File.WriteAllBytes(_historyFile, msgCipherJson);
+            File.WriteAllBytes(_keyFile, cipherKey);
         } catch {
             _ui.WriteColoredLine("Failed to save message history. Message history state may be invalid.");
         }
