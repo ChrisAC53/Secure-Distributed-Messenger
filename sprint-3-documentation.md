@@ -6,7 +6,7 @@
 **Team Members:**
 - Chris Carmichael - Console UI, PeerDiscovery, Heartbeat Monitor, ReconnectionPolicy
 - Matthew Cornell - Refactoring client/server model to P2P
-- Logan Penza - Message history
+- Logan Penza - Encrypted Message history
 
 **Date:** December 4, 2026
 
