@@ -178,11 +178,7 @@ via the hard-coded master key as per instructions, and the message history is re
 by the new session key every load of the history.
 
 ### File Location
-<<<<<<< HEAD
 Message history files are stored in the `data` directory.
-=======
-History is stored in a file called `message_history.json.aes`, which is encrypted with a random session key. The random session key is encrypted with a master key, and that encrypted key is stored in `session_key.aes`.
->>>>>>> a1d438d (Update sprint 3 documentation)
 
 ### History Commands
 Users only need to type the `/history` command to view the history.
