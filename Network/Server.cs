@@ -161,7 +161,7 @@ public class Server
         try { await client.ConnectAsync(host, port); }
         catch (SocketException e)
         {
-            Console.WriteLine(e.Message);
+            Console.WriteLine($"Failed to connect to {host}:{port}: {e.Message}");
             return false;
         }
         RegisterPeer(client, true, id, port); //TODO check if already connection previously?
