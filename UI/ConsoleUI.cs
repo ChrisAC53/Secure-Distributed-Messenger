@@ -3,7 +3,6 @@
 //
 // SPRINT 1: Threading & Basic Networking
 // Due: Week 5 | Work on: Weeks 3-4
-//
 
 using SecureMessenger.Core;
 
@@ -13,16 +12,25 @@ namespace SecureMessenger.UI;
 /// Console-based user interface.
 /// Handles user input parsing and message display.
 ///
-/// Supported Commands:
-/// - /connect host port  - Connect to another messenger
-/// - /listen port        - Start listening for connections
-/// - /user username      - Sets session username
-/// - /peers              - Show connection status
-/// - /history            - View message history (Sprint 3)
-/// - /quit or /exit      - Exit the application
-/// - /clear              - Clears the screen
-/// - Any other text      - Send as a message
-/// - etc... Refer to help message below
+///Available commands:
+///  /connect <host> <port>   - connect to a server at the given host and port
+///  /listen <port>           - start a server listening on the given port
+///
+///  /user <name>             - sets the username for the session
+///  /msg <#room/@user> [msg] - change messaging target to specified room or user
+///  /history                 - view message history
+///
+///  /create <#room>          - creates a new room
+///  /join <#room>            - joins the specified room
+///  /leave <#room>           - leaves the specified room
+///  /rooms                   - lists all rooms
+///  /peers                   - list known peers
+///
+///  /help                    - show this help message
+///  /clear                   - clears the screen
+///  /quit                    - Disconnect and exit the program
+///
+///  Any other text           - Send as a message
 /// </summary>
 public class ConsoleUI
 {
@@ -122,26 +130,6 @@ public class ConsoleUI
 
     /// <summary>
     /// Parse user input and return a CommandResult.
-    ///
-    /// TODO: test
-    /// 1. Check if input starts with "/" - if not, it's a regular message:
-    ///    - Return CommandResult with IsCommand = false, Message = input
-    ///
-    /// 2. If it's a command, split by spaces and parse:
-    ///    - "/connect host port" -> CommandType.Connect with Args = [host, port]
-    ///    - "/listen port" -> CommandType.Listen with Args = [port]
-    ///    - "/peers" -> CommandType.Peers
-    ///    - "/history" -> CommandType.History
-    ///    - "/quit" or "/exit" -> CommandType.Quit
-    ///    - "/help" -> CommandType.Help
-    ///    - Unknown command -> CommandType.Unknown with error message
-    ///
-    /// 3. Validate arguments:
-    ///    - /connect requires 2 args (host and port)
-    ///    - /listen requires 1 arg (port)
-    ///
-    /// Hint: Use input.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-    /// Hint: Use a switch expression for clean command matching
     /// </summary>
     public CommandResult ParseCommand(string input)
     {
