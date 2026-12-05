@@ -49,7 +49,7 @@ public class MessageHistory
     /// 1. Store the history file path
     /// 2. Call Load() to load existing history
     /// </summary>
-    public MessageHistory(ConsoleUI ui, string historyFile = "message_history.json.aes", string keyFile = "session_key.aes")
+    public MessageHistory(ConsoleUI ui, string historyFile = "data/message_history.json.aes", string keyFile = "data/session_key.aes")
     {
         _ui = ui;
 
