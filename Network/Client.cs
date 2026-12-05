@@ -333,7 +333,7 @@ public class Client
             };
             await SendTo(peer, peerDiscMsg);
         }
-        // if this is not a key exchange, we should attempt to signa nd decrypt it
+        // if this is not a key exchange, we should attempt to sign and decrypt it
         else if (peer.PublicKey is not null && peer.AesKey is not null && _rsaEncryption!.Signer.VerifyMessage(message, peer.PublicKey!))
         {
             if (message.EncryptedContent is not null && message.Content == "")

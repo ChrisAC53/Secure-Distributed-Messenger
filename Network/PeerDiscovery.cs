@@ -125,7 +125,7 @@ public class PeerDiscovery
         {
             try
             {
-                if (this._udpClient!.Available != 0) //TODO is this best way to "block until data availible?
+                if (this._udpClient!.Available != 0)
                 {
                     var bytes = this._udpClient!.Receive(ref endpoint);
                     var msg = Encoding.UTF8.GetString(bytes);
@@ -161,13 +161,12 @@ public class PeerDiscovery
         var peerId = msg[1];
         if(peerId.Equals(this.LocalPeerId)) //The peer we've descovered is ourself
             return;
-        var port = int.Parse(msg[2]); //TODO parse? try parse? Convert.ToInt32?
+        var port = int.Parse(msg[2]);
         
         var peer = new Peer();
         peer.Id = peerId;
         peer.Port = port;
-        peer.LastSeen = DateTime.Now; //TODO will this have issues if systems clocks aren't synced?
-        //TODO any other info we need? names? -- maybe relay that?
+        peer.LastSeen = DateTime.Now;
         if (!_knownPeers.ContainsKey(peerId))
             OnPeerDiscovered!.Invoke(peer);
         _knownPeers.AddOrUpdate(peerId, peer, (id, oldpeer) => peer);

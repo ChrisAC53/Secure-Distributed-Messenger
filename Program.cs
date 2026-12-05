@@ -78,7 +78,15 @@ class Program
         // Server events:
         _server.OnClientConnected += peer => {
             _heartbeatMonitor.StartMonitoring(peer.Id);
+            _peerDiscovery.Start(_server.Port);
             peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
+            peer.OnMessageReceived += (peer, message) =>
+            {
+                if (message.Type == MessageType.Heartbeat)
+                {
+                    _heartbeatMonitor.RecordHeartbeat(peer.Id);
+                }
+            };
             peer.OnDisconnected += _client.RemovePeer;
             peer.OnDisconnected += _ => peer.Dispose();
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
@@ -95,7 +103,7 @@ class Program
         //PeerDiscovery Events:
         _peerDiscovery.OnPeerDiscovered += peer =>
         {
-            _ = _server.Connect(peer.Address!.ToString(), peer.Port); //TODO temp
+            _ = _server.Connect(peer.Address!.ToString(), peer.Port);
             //TODO
         };
         _peerDiscovery.OnPeerLost += peer =>
@@ -112,6 +120,7 @@ class Program
             {
                 var peer = _client.GetPeer(peerId)!;
                 peer.LastSeen = currTime;
+                _reconnectionPolicy.ResetAttempts(peerId);
             }
         };
         _heartbeatMonitor.OnConnectionFailed += peerId =>
