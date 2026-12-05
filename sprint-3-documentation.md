@@ -132,7 +132,7 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 
 - **Interval:** Sends heartbeats every 5 seconds
 - **Timeout:** A peer is considered 'timedout' if 15 seconds have elapsed without recieving a heartbeat
-- **Action on timeout:** [e.g., mark as disconnected, attempt reconnect]
+- **Action on timeout:** Peer is marked as disconnected by removing its TCPConnection and reconnection attempts begin
 
 ---
 
@@ -152,16 +152,20 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 ## Resilience Features
 
 ### Failure Detection
-[Describe how connection failures are detected]
+Socket Exceptions are caught in case of minor network errors or blips and
+regular heartbeat messages are sent to ensure that peers aren't stale and
+to be proactive in purging them if necessary.
 
 ### Automatic Reconnection
 When HeartbeatMonitor detects that a peer has timed out, it invokes the OnConnectionFailed 
-event, which then TODO ==
-[Describe your reconnection strategy]
+event, which then marks peer as disconnected and then start ReconnectionPolicy's TryReconnect.
+TryReconnect attempts a maximum of 5 times to reconnection to the lost peer which exponential
+backoff. If after that point, the peer is still unable to be connected to, mark it as Failed 
+and purge the peer.
 
 - **Initial delay:** Delay between reconnection attempts begins at 1 second
 - **Backoff strategy:** Each attempt at reconnection doubles the delay seconds up to 30 seconds
-- **Max attempts:** A node will attempt to reconnect with a peer up to 5 times before giving up and invoking the OnReconnectAWOL event
+- **Max attempts:** A node will attempt to reconnect with a peer up to 5 times before giving up and invoking the OnReconnectFailed event
 
 ### Graceful Degradation
 [Describe how the system behaves when peers are unavailable]

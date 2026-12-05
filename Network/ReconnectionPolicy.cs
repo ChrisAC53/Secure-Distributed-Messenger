@@ -129,7 +129,7 @@ public class ReconnectionPolicy
     /// </summary>
     public int GetAttemptCount(string peerId)
     {
-        int value; //TODO I don't think this method is used literally anywhere??
+        int value;
         return this._attemptCount.TryGetValue(peerId, out value) ? value : 0;
     }
 }

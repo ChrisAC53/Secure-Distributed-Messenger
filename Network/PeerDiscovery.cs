@@ -63,7 +63,7 @@ public class PeerDiscovery
     {
         this.TcpPort = tcpPort;
         _cancellationTokenSource = new CancellationTokenSource();
-        this._udpClient = new UdpClient(_broadcastPort); //TODO correct? feels weird
+        this._udpClient = new UdpClient(_broadcastPort);
         this._udpClient.EnableBroadcast = true;
 
         //Start our threads and background tasks for looping
