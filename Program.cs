@@ -259,7 +259,7 @@ class Program
                                 } else //Peer is potentially dead, but still attempting reconnection
                                 {
                                     _ui.WriteColoredLine($"\tStatus: Potentially Dead, Last Seen: {peer.LastSeen}");
-                                    _ui.WriteColoredLine($"Currently on Attempt #{peer.ReconnectAttempts} with last attempt at {peer.LastReconnectAttempt}");
+                                    _ui.WriteColoredLine($"\tCurrently on Attempt #{peer.ReconnectAttempts} with last attempt at {peer.LastReconnectAttempt}");
                                 }
                             }
                         }
