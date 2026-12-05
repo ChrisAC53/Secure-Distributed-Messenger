@@ -37,7 +37,7 @@ public class HeartbeatMonitor
     private readonly TimeSpan _timeout = TimeSpan.FromSeconds(15);
 
     public event Action<string>? OnConnectionFailed;
-    public event Action<string>? OnHeartbeatReceived;
+    public event Action<string, DateTime>? OnHeartbeatReceived;
 
     /// <summary>
     /// The interval at which heartbeats should be sent.
@@ -80,8 +80,9 @@ public class HeartbeatMonitor
     /// </summary>
     public void RecordHeartbeat(string peerId)
     {
-        this._lastHeartbeat[peerId] = DateTime.Now;
-        OnHeartbeatReceived?.Invoke(peerId);
+        DateTime currTime = DateTime.Now;
+        this._lastHeartbeat[peerId] = currTime;
+        OnHeartbeatReceived?.Invoke(peerId, currTime);
     }
 
     /// <summary>

@@ -77,6 +77,7 @@ class Program
 
         // Server events:
         _server.OnClientConnected += peer => {
+            _heartbeatMonitor.StartMonitoring(peer.Id);
             peer.OnMessageReceived += (peer, message) => { _ = _client.HandleRawIncomingMessage(peer, message, _server); };
             peer.OnDisconnected += _client.RemovePeer;
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
@@ -93,7 +94,6 @@ class Program
         //PeerDiscovery Events:
         _peerDiscovery.OnPeerDiscovered += peer =>
         {
-            _heartbeatMonitor.StartMonitoring(peer.Id); //TODO this should only occur if we actually want to connect?
             _ = _server.Connect(peer.Address!.ToString(), peer.Port); //TODO temp
             //TODO
         };
@@ -104,8 +104,13 @@ class Program
         };
 
         //HeartbeatMonitor Events:
-        _heartbeatMonitor.OnHeartbeatReceived += peerId =>
+        _heartbeatMonitor.OnHeartbeatReceived += (peerId, currTime) =>
         {
+            if (_client.HasPeerWithId(peerId))
+            {
+                var peer = _client.GetPeer(peerId)!;
+                peer.LastSeen = currTime;
+            }
             //TODO peer update last seen
             //TODO
         };

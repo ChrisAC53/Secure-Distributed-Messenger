@@ -665,6 +665,19 @@ public class Client
     }
 
     /// <summary>
+    /// If we have peer with ID, return corresponding peer
+    /// </summary>
+    public Peer? GetPeer(string id)
+    {
+        lock (_clientsLock)
+        {
+            if(_byIdLookup.TryGetValue(id, out var peer))
+                return peer;
+        }
+        return null;
+    }
+
+    /// <summary>
     /// Remove a peer from our lookups.
     /// </summary>
     public void RemovePeer(Peer peer)

@@ -51,6 +51,7 @@ public class MessageHistory
     /// </summary>
     public MessageHistory(ConsoleUI ui, string historyFile = "message_history.json.aes", string keyFile = "session_key.aes")
     {
+        //TODO _aes and _key must be non null by the end of constructor
         _ui = ui;
 
         _historyFile = historyFile;
