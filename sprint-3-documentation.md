@@ -184,9 +184,10 @@ event, which then TODO ==
 ## User Guide
 
 ### Getting Started
-1. [Step 1: Start the application]
-2. [Step 2: ...]
-3. ...
+1. Use `dotnet run` to start the program
+2. Run `/user <username>` to set your username BEFORE YOU START LISTENING
+3. Run `/listen <port>` to begin listening on a port
+4. Run `/connect <host> <port>` to connect to a node by host and port
 
 ### Connecting to Peers
 [Instructions for connecting]
