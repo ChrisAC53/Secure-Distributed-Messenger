@@ -5,10 +5,10 @@
 
 **Team Members:**
 - Chris Carmichael - Console UI, PeerDiscovery, Heartbeat Monitor, ReconnectionPolicy
-- Matthew Cornell - Refactoring client/server model to P2P[Role/Responsibilities]
-- Logan Penza - [Role/Responsibilities]
+- Matthew Cornell - Refactoring client/server model to P2P
+- Logan Penza - Message history
 
-**Date:** [Submission Date]
+**Date:** December 4, 2026
 
 ---
 
@@ -26,8 +26,7 @@ dotnet build
 
 ### Running
 ```
-dotnet run //TODO ??
-[Commands to run]
+dotnet run
 ```
 
 ### Command Line Arguments
@@ -123,9 +122,7 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 ```
 
 #### Discovery Process
-1. [Step 1]
-2. [Step 2]
-3. ...
+A peer broadcasts on UDP to port 5001 a broadcast message.
 
 ### Heartbeat Protocol
 [Describe heartbeat mechanism]
@@ -139,13 +136,13 @@ already know the peer, the OnPeerDiscovered event is invoked ==
 ## P2P Architecture
 
 ### Peer Management
-[Describe how peers are tracked and managed]
+Peers are tracked in `Server` as a flat list of peers, and in `Client` in two dictionaries, indexed by both their name and ID.
 
 ### Connection Strategy
-[Describe how connections are established and maintained]
+Messages are established when one peer's `Server` initiates a connection to another, in which point they engage in the previously-mentioned handshake. Afterwards, the connections are kept alive with a `Heartbeat` message every five seconds.
 
 ### Message Routing
-[Describe how messages are routed between peers]
+Messages are sent directly from one peer to another over a dedicated TCP stream.
 
 ---
 
@@ -168,7 +165,7 @@ and purge the peer.
 - **Max attempts:** A node will attempt to reconnect with a peer up to 5 times before giving up and invoking the OnReconnectFailed event
 
 ### Graceful Degradation
-[Describe how the system behaves when peers are unavailable]
+If a node's heartbeat monitor times out, it will be marked as a zombie, and reconnection attempts will begin. These run with exponential backoff until we hit our maximum reconnection attempts, at which point we consider the peer "lost".
 
 ---
 
@@ -181,7 +178,11 @@ via the hard-coded master key as per instructions, and the message history is re
 by the new session key every load of the history.
 
 ### File Location
+<<<<<<< HEAD
 Message history files are stored in the `data` directory.
+=======
+History is stored in a file called `message_history.json.aes`, which is encrypted with a random session key. The random session key is encrypted with a master key, and that encrypted key is stored in `session_key.aes`.
+>>>>>>> a1d438d (Update sprint 3 documentation)
 
 ### History Commands
 Users only need to type the `/history` command to view the history.
@@ -195,13 +196,14 @@ New messages are automatically logged.
 1. Use `dotnet run` to start the program
 2. Run `/user <username>` to set your username BEFORE YOU START LISTENING
 3. Run `/listen <port>` to begin listening on a port
-4. Run `/connect <host> <port>` to connect to a node by host and port
 
 ### Connecting to Peers
-[Instructions for connecting]
+Peers auto-connect on discovery, but if you would like to manually establish a connection, you can use `/connect <host> <port>` to manually initiate a connection. The user's name and their known peers will be automatically established.
 
 ### Sending Messages
-[Instructions for messaging]
+The `/msg` command sets a target for messages. `/msg cafebabe` messages a peer by ID, `/msg @UserName` messages them by their chosen name, and `/msg #room` messages a room Note that the room must be joined in order to message it.
+
+Any additional arguments to `/msg` will be sent to the target, and any messages typed after the `/msg` use will send to the selected target.
 
 ### Viewing Peer Status
 [Instructions for checking peer status]
@@ -218,19 +220,19 @@ New messages are automatically logged.
 ## Features Implemented
 
 ### Core Features
-- [ ] P2P architecture (no central server)
-- [ X ] Peer discovery (UDP broadcast)
-- [ ] Automatic peer connection
-- [ X ] Heartbeat monitoring
-- [ X ] Failure detection
-- [ ] Automatic reconnection
+- [x] P2P architecture (no central server)
+- [x] Peer discovery (UDP broadcast)
+- [x] Automatic peer connection
+- [x] Heartbeat monitoring
+- [x] Failure detection
+- [x] Automatic reconnection
 - [ ] Message history (file-based)
-- [ ] Parallel message processing
+- [x] Parallel message processing
 
 ### Security Features (from Sprint 2)
-- [ ] AES encryption
-- [ ] RSA key exchange
-- [ ] Message signing
+- [x] AES encryption
+- [x] RSA key exchange
+- [x] Message signing
 
 ### Bonus Features (if implemented)
 - [ ] Message relay through intermediate peers
@@ -246,15 +248,15 @@ New messages are automatically logged.
 |------|-----------------|---------------|-----------|
 | 3+ peers can form mesh | All peers connected | | |
 | Peer discovery works | New peer found automatically | | |
-| Peer leaving detected | Removed from peer list | | |
-| Reconnection after failure | Connection restored | | |
+| Peer leaving detected | Removed from peer list | Peer is removed | Pass |
+| Reconnection after failure | Connection restored | Connection is restored | Pass |
 
 ### Resilience Tests
 | Test | Expected Result | Actual Result | Pass/Fail |
 |------|-----------------|---------------|-----------|
-| Kill peer process | Detected as failed | | |
-| Network interruption | Reconnection attempted | | |
-| Peer rejoins | Connection restored | | |
+| Kill peer process | Detected as failed | Peer is marked as disconnected | Pass |
+| Network interruption | Reconnection attempted | Reconnection with exponential backoff | Pass |
+| Peer rejoins | Connection restored | Handshake is re-initiated | Pass |
 
 ---
 
@@ -262,14 +264,14 @@ New messages are automatically logged.
 
 | Issue | Description | Severity | Workaround |
 |-------|-------------|----------|------------|
-| | | | |
-TODO == [random id could potentially conflict]
+| ID conflict | A peer, whether through unluck or malice, could have the same ID as another node | Moderate, this will take down a connection | We attempt to prioritize established connections in the case of conflict |
+| Simultaneous connections | Both nodes attempt to connect to each other at the same time | None (Severe if unhandled) | We keep the connection initiated by the peer with the lower ID |
 
 ---
 
 ## Future Improvements
 
-[What would you improve with more time?]
+The UI could always be more polished, and peers could relay encrypted messages in the future.
 
 ---
 
