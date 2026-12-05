@@ -110,22 +110,22 @@ public class ConsoleUI
     public void ShowHelp()
     {
         WriteColoredLine("Available commands:");
-        WriteColoredLine("  /connect <host> <port>   - connect to a server at the given host and port");
-        WriteColoredLine("  /listen <port>           - start a server listening on the given port");
+        WriteColoredLine("  /connect <host> <port>      - connect to a server at the given host and port");
+        WriteColoredLine("  /listen <port>              - start a server listening on the given port");
         Console.WriteLine();
-        WriteColoredLine("  /user <name>             - sets the username for the session");
-        WriteColoredLine("  /msg <#room/@user> [msg] - change messaging target to specified room or user");
-        WriteColoredLine("  /history                 - view message history");
+        WriteColoredLine("  /user <name>                - sets the username for the session");
+        WriteColoredLine("  /msg <id/#room/@user> [msg] - change messaging target to specified room or user");
+        WriteColoredLine("  /history                    - view message history");
         Console.WriteLine();
-        WriteColoredLine("  /create <#room>          - creates a new room");
-        WriteColoredLine("  /join <#room>            - joins the specified room");
-        WriteColoredLine("  /leave <#room>           - leaves the specified room");
-        WriteColoredLine("  /rooms                   - lists all rooms");
-        WriteColoredLine("  /peers                   - list known peers");
+        WriteColoredLine("  /create <#room>             - creates a new room");
+        WriteColoredLine("  /join <#room>               - joins the specified room");
+        WriteColoredLine("  /leave <#room>              - leaves the specified room");
+        WriteColoredLine("  /rooms                      - lists all rooms");
+        WriteColoredLine("  /peers                      - list known peers");
         Console.WriteLine();
-        WriteColoredLine("  /help                    - show this help message");
-        WriteColoredLine("  /clear                   - clears the screen");
-        WriteColoredLine("  /quit                    - Disconnect and exit the program");
+        WriteColoredLine("  /help                       - show this help message");
+        WriteColoredLine("  /clear                      - clears the screen");
+        WriteColoredLine("  /quit                       - Disconnect and exit the program");
     }
 
     /// <summary>

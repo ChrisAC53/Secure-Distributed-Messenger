@@ -50,6 +50,7 @@ None
 | `/rooms` | Lists all rooms | `/rooms` |
 | `/msg <#room> [message]` | Sets current target to room and sends message to that room if applicable | `/msg #hub This is a message` |
 | `msg <@peer> [message]` | Sets current target to peer (and connects if needed) and sends message to that peer if applicable | `/msg @XxProGamer420xX This is also a message` |
+| `msg <id> [message]` | Sets current target to peer with given id (and connects if needed) and sends message to that peer if applicable | `/msg d4207c37  This is also a message` |
 
 ---
 
@@ -208,7 +209,7 @@ You can use `/peers` to see a list of peers, as well as their statuses.
 |---------|----------|
 | Cannot connect to peer | Verify peer address and port, ensure a connection can be established |
 | Messages not sending | Ensure peer connection with `/peers` |
-| TODO user name problem? | Must set username prior to connecting to a node |
+| Peers have duplicate usernames | Must have set username prior to connecting to a node, so if theres duplicate usernames you must use peer's ids |
 
 ---
 

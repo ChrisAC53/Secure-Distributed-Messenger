@@ -215,7 +215,7 @@ class Program
                             _ui.WriteColoredLine("Known Peers:");
                             foreach (Peer peer in peersList)
                             {
-                                _ui.WriteColoredLine($"{peer.Name} ({peer.Address}:{peer.Port})");
+                                _ui.WriteColoredLine($"{peer.Name}, id: {peer.Id} ({peer.Address}:{peer.Port})");
                                 if (peer.IsConnected) //Peer is alive
                                 {
                                     _ui.WriteColoredLine($"\tStatus: Alive, Last Seen: {peer.LastSeen}");
