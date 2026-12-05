@@ -139,11 +139,14 @@ class Program
                 var peer = _client.GetPeer(peerId)!;
                 peer.ReconnectAttempts = attempt;
             }
-            //TODO
         };
         _reconnectionPolicy.OnReconnectSuccess += peerId =>
         {
-            //TODO
+            if (_client.HasPeerWithId(peerId))
+            {
+                var peer = _client.GetPeer(peerId)!;
+                peer.ReconnectAttempts = 0;
+            }
         };
         _reconnectionPolicy.OnReconnectFailed += peerId =>
         {
