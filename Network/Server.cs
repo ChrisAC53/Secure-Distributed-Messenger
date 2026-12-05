@@ -65,8 +65,6 @@ public class Server
     /// </summary>
     public void Start(int port)
     {
-        // TODO: start the reconnection policy, heartbeat monitor, and peer discovery (if used)
-        // start heartbeat loop
         Port = port;
         _cancellationTokenSource = new CancellationTokenSource();
         _listener = new TcpListener(IPAddress.Any, port);
@@ -95,7 +93,6 @@ public class Server
         {
             try
             {
-                //TODO create peer?
                 TcpClient client = await _listener!.AcceptTcpClientAsync(_cancellationTokenSource!.Token); //We are now forgiven if we are null
                 RegisterPeer(client, false, "", 0);
             }
@@ -164,7 +161,7 @@ public class Server
             Console.WriteLine($"Failed to connect to {host}:{port}: {e.Message}");
             return false;
         }
-        RegisterPeer(client, true, id, port); //TODO check if already connection previously?
+        RegisterPeer(client, true, id, port);
         return true;
     }
 

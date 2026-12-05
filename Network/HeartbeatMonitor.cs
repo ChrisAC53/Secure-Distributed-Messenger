@@ -43,7 +43,7 @@ public class HeartbeatMonitor
     /// The interval at which heartbeats should be sent.
     /// Use this when implementing heartbeat sending in your main program.
     /// </summary>
-    public TimeSpan HeartbeatInterval => _heartbeatInterval; //TODO ?
+    public TimeSpan HeartbeatInterval => _heartbeatInterval;
 
     /// <summary>
     /// Start the heartbeat monitoring loop.
@@ -120,12 +120,12 @@ public class HeartbeatMonitor
             {
                 if((currTime - pair.Value) > _timeout)
                 {
-                    Console.WriteLine($"Peer: {pair.Key} timed out at {currTime}"); //TODO log timeout message?
+                    Console.WriteLine($"Peer: {pair.Key} timed out at {currTime}");
                     OnConnectionFailed?.Invoke(pair.Key);
                     StopMonitoring(pair.Key);
                 }
             }
-            await Task.Delay(1000); //TODO I assume delay here, not in foreach?
+            await Task.Delay(1000);
         }
     }
 

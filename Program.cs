@@ -161,7 +161,6 @@ class Program
             {
                 switch (command.CommandType)
                 {
-                    //TODO unsure of how we want to start PeerDiscovery & bootstrap
                     case CommandType.Connect:
                         {
                             bool success = Int32.TryParse(command.Args![1], out int port);

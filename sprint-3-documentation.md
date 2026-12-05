@@ -120,10 +120,14 @@ already know the peer, the OnPeerDiscovered event is invoked
 A peer broadcasts on UDP to port 5001 a broadcast message.
 
 ### Heartbeat Protocol
-[Describe heartbeat mechanism]
+When user begins the program, the heartbeat loop begins which sends heartbeat messages
+to all of a node's peers every 5 seconds. HeartbeatMonitor's MonitorLoop handles
+recieving heartbeat messages from peers and updating corresponding peer's LastSeen 
+variable. If a peer hasn't sent a node a heartbeat message within the last 15 seconds,
+it is considered timed out and attempts to reconnect begin.
 
 - **Interval:** Sends heartbeats every 5 seconds
-- **Timeout:** A peer is considered 'timedout' if 15 seconds have elapsed without recieving a heartbeat
+- **Timeout:** A peer is considered 'timed out' if 15 seconds have elapsed without recieving a heartbeat
 - **Action on timeout:** Peer is marked as disconnected by removing its TCPConnection and reconnection attempts begin
 
 ---
@@ -204,6 +208,7 @@ You can use `/peers` to see a list of peers, as well as their statuses.
 |---------|----------|
 | Cannot connect to peer | Verify peer address and port, ensure a connection can be established |
 | Messages not sending | Ensure peer connection with `/peers` |
+| TODO user name problem? | Must set username prior to connecting to a node |
 
 ---
 
