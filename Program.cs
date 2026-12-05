@@ -89,6 +89,7 @@ class Program
             };
             peer.OnDisconnected += _client.RemovePeer;
             peer.OnDisconnected += _ => peer.Dispose();
+            _client.BeginConnection(peer);
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };

@@ -72,7 +72,7 @@ public class Client
     /// </summary>
     private async Task SendTo(Peer peer, Message message)
     {
-        if (peer.AesKey is not null)
+        if (peer.AesKey is not null && message.EncryptedContent is null)
         {
             message.EncryptedContent = new AesEncryption(peer.AesKey).Encrypt(message.Content);
             message.Content = "";
@@ -227,7 +227,17 @@ public class Client
         // if we're already listening then we don't need to reexchange keys
         lock (_clientsLock)
         {
-            if (_byNameLookup.ContainsKey(target) || _byIdLookup.ContainsKey(target) || _roomMembers.ContainsKey(target))
+            if (target[0] == '@' && _byNameLookup.ContainsKey(target[1..]))
+            {
+                _target = target;
+                return true;
+            }
+            if (target[0] == '#' && _roomMembers.ContainsKey(target))
+            {
+                _target = target;
+                return true;
+            }
+            if (_byIdLookup.ContainsKey(target))
             {
                 _target = target;
                 return true;
