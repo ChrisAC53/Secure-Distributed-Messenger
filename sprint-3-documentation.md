@@ -58,14 +58,26 @@ None
 ## Architecture Diagram
 
 ```
-[Insert ASCII diagram of your system architecture]
-[Show major components and how they interact]
-
-+------------------+     +------------------+
-|                  |     |                  |
-|                  |<--->|                  |
-|                  |     |                  |
-+------------------+     +------------------+
+                        ┌───────────────┐                                                 
+                     ┌──┤ PeerDiscovery │                                                 
+                     │  └───────────────┘                          ┌───────┐              
+                     │                                             │       │              
+                     │      ┌────────┐  OnClientConnected ┌────────▼┐      │              
+                     ├─────►│ Server ├─────▲─────────────►│ Client  ┼──────┴─────────────┐
+                     │      └────┬───┘     │              └───▲─────┘  OnMessageReceived │
+                     │   Creates │         │ Registered Via   │                          │
+                     │       ┌───▼──┐      │                  │           ┌─────────┐    │
+                     │       │ Peer ┼──────┘                  │           │ Console ◄────┘
+┌──────────────────┐ │       └─▲───┬┘                         │           └─┬───────┘     
+│ HeartbeatMonitor │◄┼─────────┼───┴──────────────────────────┘             │             
+└────────┬─────────┘ │         │       OnMessageReceived                    │             
+         │           │         │                                            │             
+         │           └─────────┼────┬───────────────────────────────────────┘             
+         └─────────────────────┤    │  Connect                                            
+          OnConnectionFailed   │    │                                                     
+            ┌──────────────────▼─┐  │                                                     
+            │ ReconnectionPolicy ├──┘                                                     
+            └────────────────────┘                                                        
 ```
 
 ### Component Descriptions
