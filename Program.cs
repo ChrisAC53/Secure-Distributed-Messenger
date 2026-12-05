@@ -94,13 +94,19 @@ class Program
             _ui.DisplaySystem($"Client connected: {peer.Address}: {peer.Port}");
             _ui.ShowPrompt();
         };
-        _client.OnMessageReceived += (_peer, message) => {
+        _client.OnMessageReceived += (_peer, message) =>
+        {
             if (message.Type == MessageType.Text)
             {
                 _ui.DisplayMessage(message);
                 _ui.ShowPrompt();
                 _history.SaveMessage(message);
             }
+        };
+        _client.OnPeerDiscovered += (id, addr, port) =>
+        {
+            if (!_client.HasPeerWithId(id))
+                _ = _server.Connect(addr!.ToString(), port, id);
         };
 
         //PeerDiscovery Events:

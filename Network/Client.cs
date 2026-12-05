@@ -407,7 +407,7 @@ public class Client
                         if (fields.Length != 3)
                             continue;
                         string peerId = fields[0];
-                        if (HasPeerWithId(peerId))
+                        if (peerId == "" || HasPeerWithId(peerId))
                             continue;
                         if (!IPAddress.TryParse(fields[1], out var addr) || !Int32.TryParse(fields[2], out port))
                             throw new InvalidDataException();

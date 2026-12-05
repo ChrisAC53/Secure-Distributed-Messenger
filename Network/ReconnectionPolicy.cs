@@ -84,7 +84,7 @@ public class ReconnectionPolicy
     /// </summary>
     public async Task<bool> TryReconnect(Peer peer)
     {
-        if (peer.Id == "")
+        if (peer.Id == "" || peer.Port == 0)
             return false;
         _zombies.TryAdd(peer, 0);
         //curr attempt is value of peer.Id or 0 if no attempts have been made previously
@@ -105,11 +105,13 @@ public class ReconnectionPolicy
                 _zombies.Remove(peer, out _);
                 OnReconnectSuccess?.Invoke(peer.Id);
                 return true;
-            } else
+            }
+            else
             {
                 Console.WriteLine($"Reconnection attempt for peer {peer.Id} failed");
                 await Task.Delay(delay);
             }
+            currAttempt = ++peer.ReconnectAttempts;
         }
         Console.WriteLine($"Max reconnection attempts met for {peer.Id}, reconnection failed");
         OnReconnectFailed?.Invoke(peer.Id);
